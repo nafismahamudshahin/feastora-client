@@ -25,7 +25,6 @@ export const authClient = createAuthClient({
       },
     }),
   ],
-  baseURL: process.env.NEXT_PUBLIC_AUTH_URL ?? "http://localhost:5000",
   fetchOptions: {
     credentials: "include",
   },
