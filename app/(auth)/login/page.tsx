@@ -1,0 +1,158 @@
+"use client"
+
+import { useEffect, useState, type FormEvent } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+
+import { AuthPageLayout } from "@/components/auth/auth-page-layout"
+import { GoogleAuthButton } from "@/components/auth/google-auth-button"
+import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth-client"
+
+const fieldClassName =
+  "h-12 w-full rounded-xl border border-[#d9d4c9] bg-white px-4 text-sm text-[#18231c] outline-none transition focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/20 disabled:cursor-not-allowed disabled:opacity-60"
+
+export default function LoginPage() {
+  const router = useRouter()
+  const { data: session, isPending: isSessionPending } = authClient.useSession()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errorMessage, setErrorMessage] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!isSessionPending && session?.user) {
+      router.replace("/")
+    }
+  }, [isSessionPending, router, session?.user])
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setErrorMessage("")
+    setIsSubmitting(true)
+
+    try {
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        callbackURL: "/",
+      })
+
+      if (error) {
+        setErrorMessage(
+          error.message ?? "We could not sign you in. Check your details."
+        )
+        return
+      }
+
+      router.replace("/")
+      router.refresh()
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "We could not sign you in. Please try again."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  if (isSessionPending || session?.user) {
+    return (
+      <main
+        role="status"
+        className="grid min-h-screen place-items-center bg-[#101c16] px-5 pt-24 text-sm text-[#fbf4e8]/75"
+      >
+        Checking your account...
+      </main>
+    )
+  }
+
+  return (
+    <AuthPageLayout
+      image="/images/hero/outdoor.jpg"
+      eyebrow="Welcome back"
+      title="Sign in to Feastora"
+      description="Pick up where you left off and plan your next event."
+    >
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <div className="space-y-2">
+          <label
+            htmlFor="login-email"
+            className="text-sm font-medium text-[#27342b]"
+          >
+            Email address
+          </label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={fieldClassName}
+            required
+            disabled={isSubmitting}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label
+            htmlFor="login-password"
+            className="text-sm font-medium text-[#27342b]"
+          >
+            Password
+          </label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Your password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className={fieldClassName}
+            required
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700"
+          >
+            {errorMessage}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          className="h-12 w-full rounded-full bg-[#f3a935] text-sm font-semibold text-[#142019] hover:bg-[#ffc056] disabled:opacity-60"
+        >
+          {isSubmitting ? "Signing you in..." : "Sign in"}
+        </Button>
+      </form>
+
+      <div className="my-6 flex items-center gap-4 text-xs font-medium tracking-wide text-[#8a918b] uppercase">
+        <span className="h-px flex-1 bg-[#e6e0d5]" />
+        or sign in with
+        <span className="h-px flex-1 bg-[#e6e0d5]" />
+      </div>
+      <GoogleAuthButton />
+
+      <p className="mt-6 text-center text-sm text-[#667067]">
+        New to Feastora?{" "}
+        <Link
+          href="/signup"
+          className="font-semibold text-[#8b5d17] underline-offset-4 hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
+    </AuthPageLayout>
+  )
+}
