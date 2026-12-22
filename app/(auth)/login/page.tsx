@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 import { AuthPageLayout } from "@/components/auth/auth-page-layout"
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
@@ -45,6 +46,7 @@ export default function LoginPage() {
         return
       }
 
+      toast.success("Welcome back to Feastora!")
       router.replace("/")
       router.refresh()
     } catch (error) {
