@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
+import { toast } from "sonner"
 
 import { AuthPageLayout } from "@/components/auth/auth-page-layout"
 import { GoogleAuthButton } from "@/components/auth/google-auth-button"
@@ -22,7 +23,6 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [errorMessage, setErrorMessage] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
@@ -33,34 +33,33 @@ export default function SignupPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setErrorMessage("")
 
     if (!event.currentTarget.checkValidity()) {
       const invalidField =
         event.currentTarget.querySelector<HTMLInputElement>(":invalid")
-      setErrorMessage(
+      toast.error(
         invalidField?.validationMessage ?? "Please check your details."
       )
       return
     }
 
     if (!name.trim()) {
-      setErrorMessage("Please enter your full name.")
+      toast.error("Please enter your full name.")
       return
     }
 
     if (password.length < 8) {
-      setErrorMessage("Your password must be at least 8 characters.")
+      toast.error("Your password must be at least 8 characters.")
       return
     }
 
     if (password.length > 128) {
-      setErrorMessage("Your password cannot be longer than 128 characters.")
+      toast.error("Your password cannot be longer than 128 characters.")
       return
     }
 
     if (password !== confirmPassword) {
-      setErrorMessage("Your passwords do not match.")
+      toast.error("Your passwords do not match.")
       return
     }
 
@@ -75,15 +74,16 @@ export default function SignupPage() {
       })
 
       if (error) {
-        setErrorMessage(
+        toast.error(
           error.message ?? "We could not create your account. Please try again."
         )
         return
       }
 
+      toast.success("Account created successfully.")
       router.replace("/")
     } catch (error) {
-      setErrorMessage(
+      toast.error(
         error instanceof Error
           ? error.message
           : "We could not create your account. Please try again."
@@ -232,15 +232,6 @@ export default function SignupPage() {
             </div>
           </div>
         </div>
-
-        {errorMessage && (
-          <p
-            role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700"
-          >
-            {errorMessage}
-          </p>
-        )}
 
         <Button
           type="submit"
