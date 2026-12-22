@@ -2,9 +2,12 @@
 
 import { useEffect, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
+import { ImagePlus } from "lucide-react"
 import { toast } from "sonner"
 
+import { ProfileAvatar } from "@/components/shared/profile-avatar"
 import { authClient } from "@/lib/auth-client"
+import { getSafeProfileImageUrl } from "@/lib/profile-image"
 
 export default function ProfilePage() {
   const router = useRouter()
@@ -39,6 +42,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
   const [phoneNumber, setPhoneNumber] = useState(user.phoneNumber ?? "")
   const [location, setLocation] = useState(user.location ?? "")
   const [bio, setBio] = useState(user.bio ?? "")
+  const [image, setImage] = useState(user.image ?? "")
   const [isSaving, setIsSaving] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -46,6 +50,11 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
 
     if (!name.trim()) {
       toast.error("Please enter your name.")
+      return
+    }
+
+    if (image.trim() && !getSafeProfileImageUrl(image)) {
+      toast.error("Enter a valid HTTP or HTTPS image link.")
       return
     }
 
@@ -57,6 +66,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
         phoneNumber: phoneNumber.trim(),
         location: location.trim(),
         bio: bio.trim(),
+        image: image.trim() || null,
       })
 
       if (error) {
@@ -77,6 +87,9 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
     }
   }
 
+  const imagePreviewUrl = getSafeProfileImageUrl(image)
+  const profileInitial = name.trim().charAt(0).toUpperCase() || "F"
+
   return (
     <main className="min-h-screen bg-[#101c16] px-5 pt-36 pb-24 text-[#fbf4e8]">
       <section className="mx-auto max-w-3xl">
@@ -90,6 +103,33 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
           className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-[#17251d] p-7 shadow-2xl sm:p-10"
           onSubmit={handleSubmit}
         >
+          <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <ProfileAvatar
+              imageUrl={imagePreviewUrl}
+              initial={profileInitial}
+              className="size-16 border-2 border-white/15 text-xl"
+            />
+            <div className="min-w-0 flex-1 space-y-2">
+              <label
+                htmlFor="profile-image"
+                className="flex items-center gap-2 text-sm font-medium"
+              >
+                <ImagePlus className="size-4 text-[#f3a935]" />
+                Profile photo URL
+              </label>
+              <input
+                id="profile-image"
+                type="url"
+                inputMode="url"
+                value={image}
+                onChange={(event) => setImage(event.target.value)}
+                placeholder="https://example.com/photo.jpg"
+                className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
+                disabled={isSaving}
+              />
+            </div>
+          </div>
+
           <div className="space-y-2">
             <label htmlFor="profile-name" className="text-sm font-medium">
               Full name

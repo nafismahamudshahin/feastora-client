@@ -16,6 +16,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { toast } from "sonner"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { ProfileAvatar } from "@/components/shared/profile-avatar"
 import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -194,9 +195,11 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                 onClick={() => setProfileOpen((open) => !open)}
                 className="group flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1.5 pr-2.5 pl-1.5 transition hover:border-[#f3a935]/60 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#f3a935] focus-visible:outline-none"
               >
-                <span className="flex size-9 items-center justify-center rounded-full bg-[#f3a935] text-sm font-bold text-[#14271e]">
-                  {avatarInitial}
-                </span>
+                <ProfileAvatar
+                  imageUrl={user.image}
+                  initial={avatarInitial}
+                  className="size-9 text-sm font-bold"
+                />
                 <span className="hidden max-w-28 truncate text-sm font-semibold sm:inline">
                   {displayName}
                 </span>
