@@ -70,7 +70,7 @@ export default function SignupPage() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
-        callbackURL: "/",
+        callbackURL: "/login",
       })
 
       if (error) {
@@ -80,8 +80,8 @@ export default function SignupPage() {
         return
       }
 
-      toast.success("Account created successfully.")
-      router.replace("/")
+      toast.success("Account created successfully. Please sign in.")
+      router.replace("/login")
     } catch (error) {
       toast.error(
         error instanceof Error
