@@ -1,17 +1,19 @@
-import { Button } from "@/components/ui/button"
+import { HomeHero } from "@/components/home/home-hero"
+import { HowFeastoraWorks } from "@/components/home/how-feastora-works"
+import { PartnerCta } from "@/components/home/partner-cta"
+import { PopularCategories } from "@/components/home/popular-categories"
+import { TableStories } from "@/components/home/table-stories"
+import { WhyChooseFeastora } from "@/components/home/why-choose-feastora"
 
 export default function Page() {
   return (
-    <main className="flex min-h-svh items-center justify-center px-6 text-center">
-      <div className="flex max-w-xl flex-col items-center gap-5">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          Welcome to Feastora
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          Discover delicious meals and make every table memorable.
-        </p>
-        <Button size="lg">Explore the menu</Button>
-      </div>
-    </main>
+    <>
+      <HomeHero />
+      <PopularCategories />
+      <HowFeastoraWorks />
+      <WhyChooseFeastora />
+      <TableStories />
+      <PartnerCta />
+    </>
   )
 }
