@@ -76,6 +76,15 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
       100
   )
 
+  function cancelEditing() {
+    setName(user.name)
+    setPhoneNumber(user.phoneNumber ?? "")
+    setLocation(user.location ?? "")
+    setBio(user.bio ?? "")
+    setImage(user.image ?? "")
+    setIsEditing(false)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -396,26 +405,39 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   />
                 </div>
 
-                <div className="flex justify-end border-t border-[#eae5da] pt-5">
-                  <button
-                    type="submit"
-                    disabled={isSaving}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#172a20] px-6 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,42,32,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#244332] focus-visible:ring-4 focus-visible:ring-[#f3a935]/30 focus-visible:outline-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {isSaving ? (
-                      <>
-                        <LoaderCircle
-                          className={`size-4 ${prefersReducedMotion ? "" : "animate-spin"}`}
-                        />
-                        Saving changes
-                      </>
-                    ) : (
-                      <>
-                        <Save className="size-4" />
-                        Save profile
-                      </>
-                    )}
-                  </button>
+                <div className="flex flex-col-reverse gap-4 border-t border-[#eae5da] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs leading-5 text-[#92978f]">
+                    Unsaved edits are discarded when you cancel.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={cancelEditing}
+                      disabled={isSaving}
+                      className="inline-flex h-12 items-center justify-center rounded-xl border border-[#ded8cb] bg-white px-5 text-sm font-semibold text-[#586158] transition hover:bg-[#f5f2eb] focus-visible:ring-4 focus-visible:ring-[#f3a935]/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSaving}
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#172a20] px-6 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,42,32,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#244332] focus-visible:ring-4 focus-visible:ring-[#f3a935]/30 focus-visible:outline-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isSaving ? (
+                        <>
+                          <LoaderCircle
+                            className={`size-4 ${prefersReducedMotion ? "" : "animate-spin"}`}
+                          />
+                          Saving changes
+                        </>
+                      ) : (
+                        <>
+                          <Save className="size-4" />
+                          Save changes
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </form>
             ) : (
