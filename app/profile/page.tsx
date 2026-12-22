@@ -1,13 +1,28 @@
 "use client"
 
 import { useEffect, useState, type FormEvent } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ImagePlus } from "lucide-react"
+import { motion, useReducedMotion } from "framer-motion"
+import {
+  ArrowLeft,
+  BadgeCheck,
+  ImagePlus,
+  LoaderCircle,
+  MapPin,
+  Phone,
+  Save,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { ProfileAvatar } from "@/components/shared/profile-avatar"
 import { authClient } from "@/lib/auth-client"
 import { getSafeProfileImageUrl } from "@/lib/profile-image"
+
+const fieldClassName =
+  "h-12 w-full rounded-xl border border-[#e8e4da] bg-white px-4 text-sm text-[#18231c] shadow-[0_1px_2px_rgba(24,35,28,0.03)] outline-none transition placeholder:text-[#a3a69f] hover:border-[#d8d1c3] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/15 disabled:cursor-not-allowed disabled:opacity-60"
 
 export default function ProfilePage() {
   const router = useRouter()
@@ -44,6 +59,20 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
   const [bio, setBio] = useState(user.bio ?? "")
   const [image, setImage] = useState(user.image ?? "")
   const [isSaving, setIsSaving] = useState(false)
+  const prefersReducedMotion = useReducedMotion()
+  const imagePreviewUrl = getSafeProfileImageUrl(image)
+  const profileInitial = name.trim().charAt(0).toUpperCase() || "F"
+  const profileProgress = Math.round(
+    ([
+      name.trim(),
+      imagePreviewUrl,
+      phoneNumber.trim(),
+      location.trim(),
+      bio.trim(),
+    ].filter(Boolean).length /
+      5) *
+      100
+  )
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,7 +82,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
       return
     }
 
-    if (image.trim() && !getSafeProfileImageUrl(image)) {
+    if (image.trim() && !imagePreviewUrl) {
       toast.error("Enter a valid HTTP or HTTPS image link.")
       return
     }
@@ -87,137 +116,291 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
     }
   }
 
-  const imagePreviewUrl = getSafeProfileImageUrl(image)
-  const profileInitial = name.trim().charAt(0).toUpperCase() || "F"
-
   return (
-    <main className="min-h-screen bg-[#101c16] px-5 pt-36 pb-24 text-[#fbf4e8]">
-      <section className="mx-auto max-w-3xl">
-        <p className="text-xs font-bold tracking-[0.18em] text-[#f3a935] uppercase">
-          Your account
-        </p>
-        <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
-          Edit your profile
-        </h1>
-        <form
-          className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-[#17251d] p-7 shadow-2xl sm:p-10"
-          onSubmit={handleSubmit}
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#101a14] pt-32 pb-20 text-[#fbf4e8] sm:pt-36 sm:pb-28">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_50%_-20%,rgba(243,169,53,0.2),transparent_65%),linear-gradient(180deg,rgba(24,44,32,0.72),transparent)]"
+      />
+      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-            <ProfileAvatar
-              imageUrl={imagePreviewUrl}
-              initial={profileInitial}
-              className="size-16 border-2 border-white/15 text-xl"
-            />
-            <div className="min-w-0 flex-1 space-y-2">
-              <label
-                htmlFor="profile-image"
-                className="flex items-center gap-2 text-sm font-medium"
-              >
-                <ImagePlus className="size-4 text-[#f3a935]" />
-                Profile photo URL
-              </label>
-              <input
-                id="profile-image"
-                type="url"
-                inputMode="url"
-                value={image}
-                onChange={(event) => setImage(event.target.value)}
-                placeholder="https://example.com/photo.jpg"
-                className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
-                disabled={isSaving}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="profile-name" className="text-sm font-medium">
-              Full name
-            </label>
-            <input
-              id="profile-name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
-              maxLength={100}
-              required
-              disabled={isSaving}
-            />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="profile-email" className="text-sm font-medium">
-              Email address
-            </label>
-            <input
-              id="profile-email"
-              type="email"
-              value={user.email}
-              className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-white/55"
-              disabled
-              readOnly
-            />
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="profile-phone" className="text-sm font-medium">
-                Phone number
-              </label>
-              <input
-                id="profile-phone"
-                type="tel"
-                autoComplete="tel"
-                value={phoneNumber}
-                onChange={(event) => setPhoneNumber(event.target.value)}
-                placeholder="Add your phone number"
-                className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
-                maxLength={30}
-                disabled={isSaving}
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="profile-location" className="text-sm font-medium">
-                Location
-              </label>
-              <input
-                id="profile-location"
-                autoComplete="address-level2"
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-                placeholder="City, country"
-                className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
-                maxLength={100}
-                disabled={isSaving}
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="profile-bio" className="text-sm font-medium">
-                About you
-              </label>
-              <span className="text-xs text-white/45">{bio.length}/300</span>
-            </div>
-            <textarea
-              id="profile-bio"
-              rows={4}
-              value={bio}
-              onChange={(event) => setBio(event.target.value)}
-              placeholder="Tell us a little about yourself..."
-              className="w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm leading-6 outline-none focus:border-[#f3a935]"
-              maxLength={300}
-              disabled={isSaving}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="h-12 rounded-xl bg-[#f3a935] px-6 text-sm font-semibold text-[#142019] transition hover:bg-[#ffc056] disabled:opacity-60"
+          <Link
+            href="/"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white/70 transition hover:border-[#f3a935]/40 hover:bg-white/[0.08] hover:text-[#f3a935]"
           >
-            {isSaving ? "Saving changes..." : "Save profile"}
-          </button>
-        </form>
-      </section>
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+            Back to Feastora
+          </Link>
+          <div className="mt-9 sm:mt-11">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#f3a935] uppercase">
+              Your account
+            </p>
+            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-[-0.045em] sm:text-5xl lg:text-6xl">
+              Make yourself <span className="text-[#f3a935]">at home.</span>
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/60 sm:text-base">
+              A few personal details help make every Feastora experience feel
+              like yours.
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.55,
+            delay: prefersReducedMotion ? 0 : 0.08,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="mt-9 grid items-start gap-5 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-6"
+        >
+          <aside className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#17251d] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.2)] sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-48 bg-[radial-gradient(ellipse_at_20%_0%,rgba(243,169,53,0.2),transparent_60%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)]"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold tracking-[0.18em] text-white/45 uppercase">
+                Member card
+              </span>
+              <Sparkles className="size-4 text-[#f3a935]" />
+            </div>
+            <div className="mt-7 flex flex-col items-center text-center">
+              <ProfileAvatar
+                imageUrl={imagePreviewUrl}
+                initial={profileInitial}
+                className="size-28 border-[5px] border-[#22372b] text-4xl shadow-[0_12px_32px_rgba(0,0,0,0.32)] ring-1 ring-white/15"
+              />
+              <h2 className="mt-5 max-w-full truncate font-serif text-2xl font-semibold tracking-[-0.03em] text-[#fffaf0]">
+                {name.trim() || "Your name"}
+              </h2>
+              <p className="mt-1 max-w-full truncate text-sm text-white/50">
+                {user.email}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/15 bg-emerald-300/[0.08] px-3 py-1.5 text-[11px] font-semibold text-emerald-100/90">
+                <BadgeCheck className="size-3.5" />
+                {user.emailVerified ? "Verified account" : "Email not verified"}
+              </span>
+            </div>
+            <div className="mt-8 rounded-2xl border border-white/[0.08] bg-black/10 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-white/80">
+                  Profile completeness
+                </p>
+                <span className="text-xs font-bold text-[#f3a935] tabular-nums">
+                  {profileProgress}%
+                </span>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-[#f3a935] to-[#ffcf78]"
+                  initial={false}
+                  animate={{ width: `${profileProgress}%` }}
+                  transition={{ duration: 0.45, ease: "easeOut" }}
+                />
+              </div>
+              <p className="mt-3 text-[11px] leading-5 text-white/40">
+                Add your details to make your profile feel complete.
+              </p>
+            </div>
+            <div className="mt-4 flex gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#f3a935]" />
+              <div>
+                <p className="text-xs font-semibold text-white/80">
+                  Your details, your control
+                </p>
+                <p className="mt-1 text-[11px] leading-5 text-white/45">
+                  Your personal information stays connected to your account.
+                </p>
+              </div>
+            </div>
+          </aside>
+
+          <section className="overflow-hidden rounded-[28px] border border-[#ffffff]/70 bg-[#fcfaf5] text-[#17231b] shadow-[0_24px_70px_rgba(0,0,0,0.2)]">
+            <div className="border-b border-[#eae5da] px-6 py-6 sm:px-9 sm:py-7">
+              <p className="text-[11px] font-bold tracking-[0.16em] text-[#a36c1b] uppercase">
+                Profile details
+              </p>
+              <h2 className="mt-1 font-serif text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">
+                Personal information
+              </h2>
+              <p className="mt-1.5 text-sm leading-5 text-[#7b827a]">
+                Keep your details current and your profile unmistakably yours.
+              </p>
+            </div>
+
+            <form
+              className="space-y-7 px-6 py-6 sm:px-9 sm:py-8"
+              onSubmit={handleSubmit}
+            >
+              <div>
+                <div className="mb-3 flex items-center gap-2">
+                  <ImagePlus className="size-4 text-[#a66e19]" />
+                  <h3 className="text-sm font-semibold text-[#26352a]">
+                    Profile photo
+                  </h3>
+                </div>
+                <div className="flex flex-col gap-4 rounded-2xl border border-[#eae5da] bg-white p-4 sm:flex-row sm:items-center">
+                  <ProfileAvatar
+                    imageUrl={imagePreviewUrl}
+                    initial={profileInitial}
+                    className="size-16 border-2 border-[#f2eadc] text-xl"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <label
+                      htmlFor="profile-image"
+                      className="mb-2 block text-xs font-semibold text-[#59635a]"
+                    >
+                      Paste an image URL
+                    </label>
+                    <input
+                      id="profile-image"
+                      type="url"
+                      inputMode="url"
+                      placeholder="https://example.com/your-photo.jpg"
+                      value={image}
+                      onChange={(event) => setImage(event.target.value)}
+                      className={fieldClassName}
+                      disabled={isSaving}
+                    />
+                    <p className="mt-2 text-[11px] leading-5 text-[#92978f]">
+                      Use a direct HTTP or HTTPS image link. Preview updates
+                      instantly.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="profile-name"
+                    className="text-xs font-semibold text-[#59635a]"
+                  >
+                    Full name
+                  </label>
+                  <input
+                    id="profile-name"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    className={fieldClassName}
+                    maxLength={100}
+                    required
+                    disabled={isSaving}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="profile-email"
+                    className="text-xs font-semibold text-[#59635a]"
+                  >
+                    Email address
+                  </label>
+                  <input
+                    id="profile-email"
+                    type="email"
+                    value={user.email}
+                    className={`${fieldClassName} bg-[#f3f1ec] text-[#81867f]`}
+                    disabled
+                    readOnly
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="profile-phone"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[#59635a]"
+                  >
+                    <Phone className="size-3.5" />
+                    Phone number
+                  </label>
+                  <input
+                    id="profile-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="Add your phone number"
+                    value={phoneNumber}
+                    onChange={(event) => setPhoneNumber(event.target.value)}
+                    className={fieldClassName}
+                    maxLength={30}
+                    disabled={isSaving}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="profile-location"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[#59635a]"
+                  >
+                    <MapPin className="size-3.5" />
+                    Location
+                  </label>
+                  <input
+                    id="profile-location"
+                    autoComplete="address-level2"
+                    placeholder="City, country"
+                    value={location}
+                    onChange={(event) => setLocation(event.target.value)}
+                    className={fieldClassName}
+                    maxLength={100}
+                    disabled={isSaving}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-4">
+                  <label
+                    htmlFor="profile-bio"
+                    className="text-xs font-semibold text-[#59635a]"
+                  >
+                    A little about you
+                  </label>
+                  <span className="text-[11px] text-[#92978f] tabular-nums">
+                    {bio.length} / 300
+                  </span>
+                </div>
+                <textarea
+                  id="profile-bio"
+                  rows={4}
+                  placeholder="Tell us what makes a gathering special to you..."
+                  value={bio}
+                  onChange={(event) => setBio(event.target.value)}
+                  className="w-full resize-y rounded-xl border border-[#e8e4da] bg-white px-4 py-3 text-sm leading-6 text-[#18231c] shadow-[0_1px_2px_rgba(24,35,28,0.03)] transition outline-none placeholder:text-[#a3a69f] hover:border-[#d8d1c3] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/15 disabled:cursor-not-allowed disabled:opacity-60"
+                  maxLength={300}
+                  disabled={isSaving}
+                />
+              </div>
+
+              <div className="flex justify-end border-t border-[#eae5da] pt-5">
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#172a20] px-6 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,42,32,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#244332] focus-visible:ring-4 focus-visible:ring-[#f3a935]/30 focus-visible:outline-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isSaving ? (
+                    <>
+                      <LoaderCircle
+                        className={`size-4 ${prefersReducedMotion ? "" : "animate-spin"}`}
+                      />
+                      Saving changes
+                    </>
+                  ) : (
+                    <>
+                      <Save className="size-4" />
+                      Save profile
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </section>
+        </motion.div>
+      </div>
     </main>
   )
 }
