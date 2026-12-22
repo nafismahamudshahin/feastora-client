@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
@@ -12,6 +12,7 @@ import {
   Utensils,
   X,
 } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { toast } from "sonner"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -25,15 +26,68 @@ const navigation = [
   { label: "Contact", href: "/contact" },
 ]
 
-export function SiteNavbar() {
+type SiteNavbarProps = {
+  onMenuOpenChange?: (isOpen: boolean) => void
+}
+
+export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [isSigningOut, setIsSigningOut] = useState(false)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
+  const profileButtonRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
   const router = useRouter()
+  const prefersReducedMotion = useReducedMotion()
   const { data: session, isPending } = authClient.useSession()
   const user = session?.user
-  const displayName = user?.name?.trim() || user?.email || "Feastora account"
+
+  function toggleMenu() {
+    const nextOpen = !menuOpen
+    setMenuOpen(nextOpen)
+    onMenuOpenChange?.(nextOpen)
+  }
+
+  function closeMenu() {
+    setMenuOpen(false)
+    onMenuOpenChange?.(false)
+  }
+
+  function closeProfileMenu() {
+    setProfileOpen(false)
+  }
+
+  useEffect(() => {
+    if (!profileOpen) return
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !profileMenuRef.current?.contains(event.target)
+      ) {
+        setProfileOpen(false)
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setProfileOpen(false)
+        profileButtonRef.current?.focus()
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown)
+    document.addEventListener("keydown", handleKeyDown)
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown)
+      document.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [profileOpen])
+
+  function getMotionDuration(duration: number) {
+    return prefersReducedMotion ? 0 : duration
+  }
 
   async function handleSignOut() {
     setIsSigningOut(true)
@@ -46,8 +100,8 @@ export function SiteNavbar() {
         return
       }
 
-      setProfileOpen(false)
-      setMenuOpen(false)
+      closeProfileMenu()
+      closeMenu()
       toast.success("You have been signed out.")
       router.replace("/")
       router.refresh()
@@ -62,8 +116,19 @@ export function SiteNavbar() {
     }
   }
 
+  const displayName = user?.name?.trim() || user?.email || "Feastora account"
+  const avatarInitial = displayName.charAt(0).toUpperCase()
+
   return (
-    <header className="absolute inset-x-0 top-0 z-30 mx-auto grid w-full max-w-[1640px] grid-cols-[1fr_auto] items-center px-5 py-5 text-[#fbf4e8] sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-14 lg:py-6">
+    <motion.header
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: getMotionDuration(0.45),
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="absolute inset-x-0 top-0 z-30 mx-auto grid w-full max-w-[1640px] grid-cols-[1fr_auto] items-center px-5 py-5 text-[#fbf4e8] sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-14 lg:py-6"
+    >
       <Link
         href="/"
         className="flex w-fit items-center gap-3"
@@ -77,9 +142,15 @@ export function SiteNavbar() {
         </span>
       </Link>
 
-      <nav
+      <motion.nav
         aria-label="Main navigation"
         className="hidden items-center gap-8 lg:flex xl:gap-11"
+        initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: getMotionDuration(0.4),
+          delay: getMotionDuration(0.08),
+        }}
       >
         {navigation.map((item) => {
           const isActive =
@@ -90,75 +161,111 @@ export function SiteNavbar() {
             <Link
               key={item.label}
               href={item.href}
-              className={cn(
-                "py-2 text-[15px] font-medium transition-colors hover:text-[#f3a935] xl:text-base",
-                isActive ? "text-[#f3a935]" : "text-[#f6f0e5]/90"
-              )}
+              className="relative py-2 text-[15px] font-medium text-[#f6f0e5]/90 transition-colors hover:text-[#f3a935] xl:text-base"
               aria-current={isActive ? "page" : undefined}
             >
               {item.label}
+              {isActive && (
+                <motion.span
+                  layoutId="navbar-active-link"
+                  className="absolute right-0 bottom-0 left-0 h-0.5 bg-[#f3a935]"
+                  transition={{
+                    duration: getMotionDuration(0.25),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                />
+              )}
             </Link>
           )
         })}
-      </nav>
+      </motion.nav>
 
-      <div className="flex items-center gap-3 justify-self-end">
+      <div className="flex items-center gap-2 justify-self-end lg:gap-7">
         {!isPending &&
           (user ? (
-            <div className="relative hidden lg:block">
+            <div ref={profileMenuRef} className="relative">
               <button
+                ref={profileButtonRef}
                 type="button"
+                aria-label={`Open ${displayName}'s account menu`}
                 aria-haspopup="true"
                 aria-expanded={profileOpen}
                 aria-controls="profile-menu"
                 onClick={() => setProfileOpen((open) => !open)}
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 text-sm font-semibold transition hover:border-[#f3a935]/60 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#f3a935] focus-visible:outline-none"
+                className="group flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1.5 pr-2.5 pl-1.5 transition hover:border-[#f3a935]/60 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#f3a935] focus-visible:outline-none"
               >
-                {displayName}
+                <span className="flex size-9 items-center justify-center rounded-full bg-[#f3a935] text-sm font-bold text-[#14271e]">
+                  {avatarInitial}
+                </span>
+                <span className="hidden max-w-28 truncate text-sm font-semibold sm:inline">
+                  {displayName}
+                </span>
                 <ChevronDown
-                  className={`size-4 text-white/65 transition-transform ${profileOpen ? "rotate-180" : ""}`}
+                  className={cn(
+                    "hidden size-4 text-white/65 transition-transform sm:block",
+                    profileOpen && "rotate-180"
+                  )}
                 />
               </button>
-              {profileOpen && (
-                <div
-                  id="profile-menu"
-                  className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-64 overflow-hidden rounded-2xl border border-white/10 bg-[#17251d] p-2 text-[#fbf4e8] shadow-[0_24px_70px_rgba(0,0,0,0.35)]"
-                >
-                  <div className="border-b border-white/10 px-3 py-3">
-                    <p className="truncate text-sm font-semibold">
-                      {displayName}
-                    </p>
-                    <p className="mt-1 truncate text-xs text-white/55">
-                      {user.email}
-                    </p>
-                  </div>
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10"
+
+              <AnimatePresence>
+                {profileOpen && (
+                  <motion.div
+                    id="profile-menu"
+                    initial={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: -8, scale: 0.98 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      prefersReducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: -5, scale: 0.98 }
+                    }
+                    transition={{ duration: getMotionDuration(0.18) }}
+                    className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/10 bg-[#17251d]/95 p-2 text-[#fbf4e8] shadow-[0_24px_70px_rgba(0,0,0,0.35)] backdrop-blur-xl"
                   >
-                    <LayoutDashboard className="size-4 text-[#f3a935]" />
-                    Dashboard
-                  </Link>
-                  <Link
-                    href="/profile"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10"
-                  >
-                    <UserRound className="size-4 text-[#f3a935]" />
-                    Profile
-                  </Link>
-                  <button
-                    type="button"
-                    disabled={isSigningOut}
-                    onClick={handleSignOut}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[#ffc4b9] transition-colors hover:bg-red-400/10 disabled:opacity-60"
-                  >
-                    <LogOut className="size-4" />
-                    {isSigningOut ? "Signing out..." : "Log out"}
-                  </button>
-                </div>
-              )}
+                    <div className="border-b border-white/10 px-3 py-3">
+                      <p className="truncate text-sm font-semibold">
+                        {displayName}
+                      </p>
+                      <p className="mt-1 truncate text-xs text-white/55">
+                        {user.email}
+                      </p>
+                    </div>
+                    <div className="space-y-1 py-2">
+                      <Link
+                        href="/dashboard"
+                        onClick={closeProfileMenu}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                      >
+                        <LayoutDashboard className="size-4 text-[#f3a935]" />
+                        Dashboard
+                      </Link>
+                      <Link
+                        href="/profile"
+                        onClick={closeProfileMenu}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                      >
+                        <UserRound className="size-4 text-[#f3a935]" />
+                        Profile
+                      </Link>
+                    </div>
+                    <div className="border-t border-white/10 pt-2">
+                      <button
+                        type="button"
+                        disabled={isSigningOut}
+                        onClick={handleSignOut}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[#ffc4b9] transition-colors hover:bg-red-400/10 disabled:opacity-60"
+                      >
+                        <LogOut className="size-4" />
+                        {isSigningOut ? "Signing out..." : "Log out"}
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
             <div className="hidden items-center gap-7 lg:flex">
@@ -179,90 +286,113 @@ export function SiteNavbar() {
               </Link>
             </div>
           ))}
+
         <Button
           type="button"
           variant="ghost"
           size="icon-lg"
-          className="hover:bg-white/10 hover:text-white lg:hidden"
+          className="justify-self-end hover:bg-white/10 hover:text-white lg:hidden"
           aria-label={
             menuOpen ? "Close navigation menu" : "Open navigation menu"
           }
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={toggleMenu}
         >
-          {menuOpen ? <X /> : <Menu />}
+          <AnimatePresence initial={false} mode="wait">
+            <motion.span
+              key={menuOpen ? "close" : "menu"}
+              initial={
+                prefersReducedMotion ? false : { opacity: 0, rotate: -70 }
+              }
+              animate={{ opacity: 1, rotate: 0 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, rotate: 70 }
+              }
+              transition={{ duration: getMotionDuration(0.16) }}
+              className="flex"
+            >
+              {menuOpen ? <X /> : <Menu />}
+            </motion.span>
+          </AnimatePresence>
         </Button>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="mobile-navigation"
-          aria-label="Mobile navigation"
-          className="absolute top-full right-5 left-5 flex flex-col gap-1 rounded-2xl border border-white/15 bg-[#17201a]/95 p-4 text-[#fbf4e8] shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:right-8 sm:left-8 lg:hidden"
-        >
-          {navigation.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-              className="rounded-xl px-4 py-3 text-sm font-medium text-[#f6f0e5] transition-colors hover:bg-white/10"
-            >
-              {item.label}
-            </Link>
-          ))}
-          {!isPending && user && (
-            <div className="mt-2 border-t border-white/10 pt-3">
-              <p className="truncate px-4 py-2 text-sm font-semibold">
-                {displayName}
-              </p>
-              <Link
-                href="/dashboard"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/80 hover:bg-white/10"
+      <AnimatePresence initial={false}>
+        {menuOpen && (
+          <motion.nav
+            id="mobile-navigation"
+            aria-label="Mobile navigation"
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -10, scale: 0.98 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -8, scale: 0.98 }
+            }
+            transition={{ duration: getMotionDuration(0.2) }}
+            className="absolute top-full right-5 left-5 flex origin-top flex-col gap-1 overflow-hidden rounded-2xl border border-white/15 bg-[#17201a]/95 p-4 text-[#fbf4e8] shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:right-8 sm:left-8 lg:hidden"
+          >
+            {navigation.map((item) => (
+              <motion.div
+                key={item.label}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  duration: getMotionDuration(0.18),
+                  delay: getMotionDuration(0.035),
+                }}
               >
-                <LayoutDashboard className="size-4 text-[#f3a935]" />
-                Dashboard
-              </Link>
-              <Link
-                href="/profile"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/80 hover:bg-white/10"
+                <Link
+                  href={item.href}
+                  onClick={closeMenu}
+                  className="block rounded-xl px-4 py-3 text-sm font-medium text-[#f6f0e5] transition-colors hover:bg-white/10"
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
+            ))}
+            {!isPending && !user && (
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: getMotionDuration(0.2),
+                  delay: getMotionDuration(0.12),
+                }}
+                className="mt-2 grid grid-cols-2 gap-3 border-t border-white/10 pt-4"
               >
-                <UserRound className="size-4 text-[#f3a935]" />
-                Profile
-              </Link>
-              <button
-                type="button"
-                disabled={isSigningOut}
-                onClick={handleSignOut}
-                className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-[#ffc4b9] hover:bg-red-400/10 disabled:opacity-60"
-              >
-                <LogOut className="size-4" />
-                {isSigningOut ? "Signing out..." : "Log out"}
-              </button>
-            </div>
-          )}
-          {!isPending && !user && (
-            <div className="mt-2 grid grid-cols-2 gap-3 border-t border-white/10 pt-4">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-full border border-white/30 py-2.5 text-center text-sm font-semibold"
-              >
-                Login
-              </Link>
-              <Link
-                href="/signup"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-full bg-[#f3a935] py-2.5 text-center text-sm font-semibold text-[#142019]"
-              >
-                Register
-              </Link>
-            </div>
-          )}
-        </nav>
-      )}
-    </header>
+                <Link
+                  href="/login"
+                  onClick={closeMenu}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "h-11 rounded-full border-white/30 bg-transparent text-[#fbf4e8] hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={closeMenu}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-11 rounded-full bg-[#f3a935] text-[#142019] hover:bg-[#ffc056]"
+                  )}
+                >
+                  Register
+                </Link>
+              </motion.div>
+            )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
   )
 }
