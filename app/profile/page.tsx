@@ -23,7 +23,7 @@ import { authClient } from "@/lib/auth-client"
 import { getSafeProfileImageUrl } from "@/lib/profile-image"
 
 const fieldClassName =
-  "h-12 w-full rounded-xl border border-[#e8e4da] bg-white px-4 text-sm text-[#18231c] shadow-[0_1px_2px_rgba(24,35,28,0.03)] outline-none transition placeholder:text-[#a3a69f] hover:border-[#d8d1c3] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/15 disabled:cursor-not-allowed disabled:opacity-60"
+  "h-12 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-sm text-[var(--feastora-ink)] shadow-[0_1px_2px_rgba(24,35,28,0.03)] outline-none transition placeholder:text-[var(--feastora-muted)] hover:border-[var(--feastora-border)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/15 disabled:cursor-not-allowed disabled:opacity-60"
 
 export default function ProfilePage() {
   const router = useRouter()
@@ -38,7 +38,7 @@ export default function ProfilePage() {
     return (
       <main
         role="status"
-        className="grid min-h-screen place-items-center bg-[#101c16] px-5 pt-24 text-sm text-[#fbf4e8]/75"
+        className="grid min-h-screen place-items-center bg-[var(--feastora-night)] px-5 pt-24 text-sm text-[var(--feastora-white)]/75"
       >
         Loading your profile...
       </main>
@@ -129,10 +129,10 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
   }
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#101a14] pt-32 pb-20 text-[#fbf4e8] sm:pt-36 sm:pb-28">
+    <main className="relative isolate min-h-screen overflow-hidden bg-[var(--feastora-night)] pt-32 pb-20 text-[var(--feastora-white)] sm:pt-36 sm:pb-28">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_50%_-20%,rgba(243,169,53,0.2),transparent_65%),linear-gradient(180deg,rgba(24,44,32,0.72),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_50%_-20%,rgba(255,107,87,0.2),transparent_65%),linear-gradient(180deg,rgba(24,44,32,0.72),transparent)]"
       />
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
         <motion.div
@@ -142,17 +142,17 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
         >
           <Link
             href="/"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white/70 transition hover:border-[#f3a935]/40 hover:bg-white/[0.08] hover:text-[#f3a935]"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white/70 transition hover:border-[var(--feastora-accent)]/40 hover:bg-white/[0.08] hover:text-[var(--feastora-accent)]"
           >
             <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
             Back to Feastora
           </Link>
           <div className="mt-9 sm:mt-11">
-            <p className="text-xs font-bold tracking-[0.2em] text-[#f3a935] uppercase">
+            <p className="text-xs font-bold tracking-[0.2em] text-[var(--feastora-accent)] uppercase">
               Your account
             </p>
             <h1 className="mt-3 font-serif text-4xl font-semibold tracking-[-0.045em] sm:text-5xl lg:text-6xl">
-              Make yourself <span className="text-[#f3a935]">at home.</span>
+              Make yourself <span className="text-[var(--feastora-accent)]">at home.</span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/60 sm:text-base">
               A few personal details help make every Feastora experience feel
@@ -171,24 +171,24 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
           }}
           className="mt-9 grid items-start gap-5 lg:grid-cols-[330px_minmax(0,1fr)] lg:gap-6"
         >
-          <aside className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#17251d] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.2)] sm:p-8">
+          <aside className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[var(--feastora-deep)] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.2)] sm:p-8">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-48 bg-[radial-gradient(ellipse_at_20%_0%,rgba(243,169,53,0.2),transparent_60%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)]"
+              className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-48 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,107,87,0.2),transparent_60%),linear-gradient(180deg,rgba(255,255,255,0.04),transparent)]"
             />
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold tracking-[0.18em] text-white/45 uppercase">
                 Member card
               </span>
-              <Sparkles className="size-4 text-[#f3a935]" />
+              <Sparkles className="size-4 text-[var(--feastora-accent)]" />
             </div>
             <div className="mt-7 flex flex-col items-center text-center">
               <ProfileAvatar
                 imageUrl={imagePreviewUrl}
                 initial={profileInitial}
-                className="size-28 border-[5px] border-[#22372b] text-4xl shadow-[0_12px_32px_rgba(0,0,0,0.32)] ring-1 ring-white/15"
+                className="size-28 border-[5px] border-[var(--feastora-deep-soft)] text-4xl shadow-[0_12px_32px_rgba(0,0,0,0.32)] ring-1 ring-white/15"
               />
-              <h2 className="mt-5 max-w-full truncate font-serif text-2xl font-semibold tracking-[-0.03em] text-[#fffaf0]">
+              <h2 className="mt-5 max-w-full truncate font-serif text-2xl font-semibold tracking-[-0.03em] text-[var(--feastora-accent-tint)]">
                 {name.trim() || "Your name"}
               </h2>
               <p className="mt-1 max-w-full truncate text-sm text-white/50">
@@ -204,13 +204,13 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                 <p className="text-xs font-semibold text-white/80">
                   Profile completeness
                 </p>
-                <span className="text-xs font-bold text-[#f3a935] tabular-nums">
+                <span className="text-xs font-bold text-[var(--feastora-accent)] tabular-nums">
                   {profileProgress}%
                 </span>
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-[#f3a935] to-[#ffcf78]"
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--feastora-accent)] to-[var(--feastora-accent-bright)]"
                   initial={false}
                   animate={{ width: `${profileProgress}%` }}
                   transition={{ duration: 0.45, ease: "easeOut" }}
@@ -221,7 +221,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
               </p>
             </div>
             <div className="mt-4 flex gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#f3a935]" />
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--feastora-accent)]" />
               <div>
                 <p className="text-xs font-semibold text-white/80">
                   Your details, your control
@@ -233,17 +233,17 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
             </div>
           </aside>
 
-          <section className="overflow-hidden rounded-[28px] border border-[#ffffff]/70 bg-[#fcfaf5] text-[#17231b] shadow-[0_24px_70px_rgba(0,0,0,0.2)]">
-            <div className="border-b border-[#eae5da] px-6 py-6 sm:px-9 sm:py-7">
+          <section className="overflow-hidden rounded-[28px] border border-[#ffffff]/70 bg-[var(--feastora-paper)] text-[var(--feastora-ink)] shadow-[0_24px_70px_rgba(0,0,0,0.2)]">
+            <div className="border-b border-[var(--feastora-border)] px-6 py-6 sm:px-9 sm:py-7">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.16em] text-[#a36c1b] uppercase">
+                  <p className="text-[11px] font-bold tracking-[0.16em] text-[var(--feastora-accent-deep)] uppercase">
                     {isEditing ? "Edit profile" : "Profile details"}
                   </p>
                   <h2 className="mt-1 font-serif text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">
                     {isEditing ? "Update your details" : "Personal information"}
                   </h2>
-                  <p className="mt-1.5 text-sm leading-5 text-[#7b827a]">
+                  <p className="mt-1.5 text-sm leading-5 text-[var(--feastora-muted)]">
                     {isEditing
                       ? "Make your changes, then save when you're ready."
                       : "Your personal details, all in one place."}
@@ -253,7 +253,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-[#ded8cb] bg-white px-4 text-sm font-semibold text-[#26352a] shadow-sm transition hover:border-[#d3a656] hover:bg-[#fffaf0] focus-visible:ring-4 focus-visible:ring-[#f3a935]/25 focus-visible:outline-none sm:self-center"
+                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-sm font-semibold text-[#26352a] shadow-sm transition hover:border-[#d3a656] hover:bg-[var(--feastora-accent-tint)] focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/25 focus-visible:outline-none sm:self-center"
                   >
                     <Pencil className="size-3.5" />
                     Edit profile
@@ -269,21 +269,21 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
               >
                 <div>
                   <div className="mb-3 flex items-center gap-2">
-                    <ImagePlus className="size-4 text-[#a66e19]" />
+                    <ImagePlus className="size-4 text-[var(--feastora-accent-deep)]" />
                     <h3 className="text-sm font-semibold text-[#26352a]">
                       Profile photo
                     </h3>
                   </div>
-                  <div className="flex flex-col gap-4 rounded-2xl border border-[#eae5da] bg-white p-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-4 rounded-2xl border border-[var(--feastora-border)] bg-white p-4 sm:flex-row sm:items-center">
                     <ProfileAvatar
                       imageUrl={imagePreviewUrl}
                       initial={profileInitial}
-                      className="size-16 border-2 border-[#f2eadc] text-xl"
+                      className="size-16 border-2 border-[var(--feastora-paper-soft)] text-xl"
                     />
                     <div className="min-w-0 flex-1">
                       <label
                         htmlFor="profile-image"
-                        className="mb-2 block text-xs font-semibold text-[#59635a]"
+                        className="mb-2 block text-xs font-semibold text-[var(--feastora-muted)]"
                       >
                         Paste an image URL
                       </label>
@@ -297,7 +297,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                         className={fieldClassName}
                         disabled={isSaving}
                       />
-                      <p className="mt-2 text-[11px] leading-5 text-[#92978f]">
+                      <p className="mt-2 text-[11px] leading-5 text-[var(--feastora-muted)]">
                         Use a direct HTTP or HTTPS image link. Preview updates
                         instantly.
                       </p>
@@ -309,7 +309,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   <div className="space-y-2">
                     <label
                       htmlFor="profile-name"
-                      className="text-xs font-semibold text-[#59635a]"
+                      className="text-xs font-semibold text-[var(--feastora-muted)]"
                     >
                       Full name
                     </label>
@@ -327,7 +327,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   <div className="space-y-2">
                     <label
                       htmlFor="profile-email"
-                      className="text-xs font-semibold text-[#59635a]"
+                      className="text-xs font-semibold text-[var(--feastora-muted)]"
                     >
                       Email address
                     </label>
@@ -335,7 +335,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                       id="profile-email"
                       type="email"
                       value={user.email}
-                      className={`${fieldClassName} bg-[#f3f1ec] text-[#81867f]`}
+                      className={`${fieldClassName} bg-[var(--feastora-paper-soft)] text-[var(--feastora-muted)]`}
                       disabled
                       readOnly
                     />
@@ -343,7 +343,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   <div className="space-y-2">
                     <label
                       htmlFor="profile-phone"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#59635a]"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--feastora-muted)]"
                     >
                       <Phone className="size-3.5" />
                       Phone number
@@ -363,7 +363,7 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   <div className="space-y-2">
                     <label
                       htmlFor="profile-location"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-[#59635a]"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--feastora-muted)]"
                     >
                       <MapPin className="size-3.5" />
                       Location
@@ -385,11 +385,11 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                   <div className="mb-2 flex items-center justify-between gap-4">
                     <label
                       htmlFor="profile-bio"
-                      className="text-xs font-semibold text-[#59635a]"
+                      className="text-xs font-semibold text-[var(--feastora-muted)]"
                     >
                       A little about you
                     </label>
-                    <span className="text-[11px] text-[#92978f] tabular-nums">
+                    <span className="text-[11px] text-[var(--feastora-muted)] tabular-nums">
                       {bio.length} / 300
                     </span>
                   </div>
@@ -399,14 +399,14 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                     placeholder="Tell us what makes a gathering special to you..."
                     value={bio}
                     onChange={(event) => setBio(event.target.value)}
-                    className="w-full resize-y rounded-xl border border-[#e8e4da] bg-white px-4 py-3 text-sm leading-6 text-[#18231c] shadow-[0_1px_2px_rgba(24,35,28,0.03)] transition outline-none placeholder:text-[#a3a69f] hover:border-[#d8d1c3] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/15 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full resize-y rounded-xl border border-[var(--feastora-border)] bg-white px-4 py-3 text-sm leading-6 text-[var(--feastora-ink)] shadow-[0_1px_2px_rgba(24,35,28,0.03)] transition outline-none placeholder:text-[var(--feastora-muted)] hover:border-[var(--feastora-border)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/15 disabled:cursor-not-allowed disabled:opacity-60"
                     maxLength={300}
                     disabled={isSaving}
                   />
                 </div>
 
-                <div className="flex flex-col-reverse gap-4 border-t border-[#eae5da] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs leading-5 text-[#92978f]">
+                <div className="flex flex-col-reverse gap-4 border-t border-[var(--feastora-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs leading-5 text-[var(--feastora-muted)]">
                     Unsaved edits are discarded when you cancel.
                   </p>
                   <div className="flex gap-2">
@@ -414,14 +414,14 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                       type="button"
                       onClick={cancelEditing}
                       disabled={isSaving}
-                      className="inline-flex h-12 items-center justify-center rounded-xl border border-[#ded8cb] bg-white px-5 text-sm font-semibold text-[#586158] transition hover:bg-[#f5f2eb] focus-visible:ring-4 focus-visible:ring-[#f3a935]/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex h-12 items-center justify-center rounded-xl border border-[var(--feastora-border)] bg-white px-5 text-sm font-semibold text-[#586158] transition hover:bg-[var(--feastora-paper-soft)] focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#172a20] px-6 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,42,32,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#244332] focus-visible:ring-4 focus-visible:ring-[#f3a935]/30 focus-visible:outline-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--feastora-ink)] px-6 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,42,32,0.16)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#244332] focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/30 focus-visible:outline-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isSaving ? (
                         <>
@@ -443,24 +443,24 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
             ) : (
               <div className="space-y-5 px-6 py-6 sm:px-9 sm:py-8">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#eae5da] bg-white p-4">
-                    <p className="text-[10px] font-bold tracking-[0.14em] text-[#969a92] uppercase">
+                  <div className="rounded-2xl border border-[var(--feastora-border)] bg-white p-4">
+                    <p className="text-[10px] font-bold tracking-[0.14em] text-[var(--feastora-muted)] uppercase">
                       Full name
                     </p>
                     <p className="mt-2 text-sm font-semibold break-words text-[#26352a]">
                       {user.name || "Not added yet"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#eae5da] bg-white p-4">
-                    <p className="text-[10px] font-bold tracking-[0.14em] text-[#969a92] uppercase">
+                  <div className="rounded-2xl border border-[var(--feastora-border)] bg-white p-4">
+                    <p className="text-[10px] font-bold tracking-[0.14em] text-[var(--feastora-muted)] uppercase">
                       Email address
                     </p>
                     <p className="mt-2 text-sm font-semibold break-all text-[#26352a]">
                       {user.email}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#eae5da] bg-white p-4">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#969a92] uppercase">
+                  <div className="rounded-2xl border border-[var(--feastora-border)] bg-white p-4">
+                    <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[var(--feastora-muted)] uppercase">
                       <Phone className="size-3" />
                       Phone number
                     </p>
@@ -468,8 +468,8 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                       {user.phoneNumber || "Not added yet"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#eae5da] bg-white p-4">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#969a92] uppercase">
+                  <div className="rounded-2xl border border-[var(--feastora-border)] bg-white p-4">
+                    <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[var(--feastora-muted)] uppercase">
                       <MapPin className="size-3" />
                       Location
                     </p>
@@ -477,18 +477,18 @@ function ProfileEditor({ user }: { user: ProfileUser }) {
                       {user.location || "Not added yet"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[#eae5da] bg-white p-4 sm:col-span-2">
-                    <p className="text-[10px] font-bold tracking-[0.14em] text-[#969a92] uppercase">
+                  <div className="rounded-2xl border border-[var(--feastora-border)] bg-white p-4 sm:col-span-2">
+                    <p className="text-[10px] font-bold tracking-[0.14em] text-[var(--feastora-muted)] uppercase">
                       About you
                     </p>
-                    <p className="mt-2 min-h-6 text-sm leading-6 whitespace-pre-wrap text-[#465248]">
+                    <p className="mt-2 min-h-6 text-sm leading-6 whitespace-pre-wrap text-[var(--feastora-ink-soft)]">
                       {user.bio || "Add a short introduction to your profile."}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 rounded-2xl border border-[#ecd9b5] bg-[#fff9ed] p-4">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#a66e19]" />
-                  <p className="text-xs leading-5 text-[#71634d]">
+                <div className="flex items-start gap-3 rounded-2xl border border-[#ecd9b5] bg-[var(--feastora-accent-tint)] p-4">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--feastora-accent-deep)]" />
+                  <p className="text-xs leading-5 text-[var(--feastora-muted)]">
                     Your email is managed by your sign-in method. Other profile
                     details can be changed anytime.
                   </p>

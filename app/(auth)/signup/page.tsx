@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 
 const fieldClassName =
-  "h-12 w-full rounded-xl border border-[#d9d4c9] bg-white px-4 text-sm text-[#18231c] outline-none transition focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/20 disabled:cursor-not-allowed disabled:opacity-60"
+  "h-12 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-sm text-[var(--feastora-ink)] outline-none transition focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/20 disabled:cursor-not-allowed disabled:opacity-60"
 
 export default function SignupPage() {
   const router = useRouter()
@@ -97,7 +97,7 @@ export default function SignupPage() {
     return (
       <main
         role="status"
-        className="grid min-h-screen place-items-center bg-[#101c16] px-5 pt-24 text-sm text-[#fbf4e8]/75"
+        className="grid min-h-screen place-items-center bg-[var(--feastora-night)] px-5 pt-24 text-sm text-[var(--feastora-white)]/75"
       >
         Checking your account...
       </main>
@@ -115,7 +115,7 @@ export default function SignupPage() {
         <div className="space-y-2">
           <label
             htmlFor="signup-name"
-            className="text-sm font-medium text-[#27342b]"
+            className="text-sm font-medium text-[var(--feastora-ink-soft)]"
           >
             Full name
           </label>
@@ -136,7 +136,7 @@ export default function SignupPage() {
         <div className="space-y-2">
           <label
             htmlFor="signup-email"
-            className="text-sm font-medium text-[#27342b]"
+            className="text-sm font-medium text-[var(--feastora-ink-soft)]"
           >
             Email address
           </label>
@@ -158,7 +158,7 @@ export default function SignupPage() {
           <div className="space-y-2">
             <label
               htmlFor="signup-password"
-              className="text-sm font-medium text-[#27342b]"
+              className="text-sm font-medium text-[var(--feastora-ink-soft)]"
             >
               Password
             </label>
@@ -181,7 +181,7 @@ export default function SignupPage() {
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#667067] transition-colors hover:text-[#27342b]"
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#667067] transition-colors hover:text-[var(--feastora-ink-soft)]"
               >
                 {showPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />
@@ -195,7 +195,7 @@ export default function SignupPage() {
           <div className="space-y-2">
             <label
               htmlFor="signup-confirm-password"
-              className="text-sm font-medium text-[#27342b]"
+              className="text-sm font-medium text-[var(--feastora-ink-soft)]"
             >
               Confirm password
             </label>
@@ -221,7 +221,7 @@ export default function SignupPage() {
                     ? "Hide confirmation password"
                     : "Show confirmation password"
                 }
-                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#667067] transition-colors hover:text-[#27342b]"
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#667067] transition-colors hover:text-[var(--feastora-ink-soft)]"
               >
                 {showConfirmPassword ? (
                   <EyeOff className="size-4" aria-hidden="true" />
@@ -236,13 +236,13 @@ export default function SignupPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-full bg-[#f3a935] text-sm font-semibold text-[#142019] hover:bg-[#ffc056] disabled:opacity-60"
+          className="h-12 w-full rounded-full bg-[var(--feastora-accent)] text-sm font-semibold text-[var(--feastora-ink)] hover:bg-[var(--feastora-accent-hover)] disabled:opacity-60"
         >
           {isSubmitting ? "Creating your account..." : "Create account"}
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-4 text-xs font-medium tracking-wide text-[#8a918b] uppercase">
+      <div className="my-6 flex items-center gap-4 text-xs font-medium tracking-wide text-[var(--feastora-muted)] uppercase">
         <span className="h-px flex-1 bg-[#e6e0d5]" />
         or sign up with
         <span className="h-px flex-1 bg-[#e6e0d5]" />
@@ -253,23 +253,23 @@ export default function SignupPage() {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-[#8b5d17] underline-offset-4 hover:underline"
+          className="font-semibold text-[var(--feastora-accent-deep)] underline-offset-4 hover:underline"
         >
           Sign in
         </Link>
       </p>
-      <p className="mt-5 text-center text-xs leading-5 text-[#8a918b]">
+      <p className="mt-5 text-center text-xs leading-5 text-[var(--feastora-muted)]">
         By creating an account, you agree to our{" "}
         <Link
           href="/terms"
-          className="underline underline-offset-2 hover:text-[#5f682f]"
+          className="underline underline-offset-2 hover:text-[var(--feastora-mint)]"
         >
           Terms
         </Link>{" "}
         and{" "}
         <Link
           href="/privacy"
-          className="underline underline-offset-2 hover:text-[#5f682f]"
+          className="underline underline-offset-2 hover:text-[var(--feastora-mint)]"
         >
           Privacy Policy
         </Link>

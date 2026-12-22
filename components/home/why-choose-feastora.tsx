@@ -48,11 +48,11 @@ export function WhyChooseFeastora() {
   return (
     <section
       aria-labelledby="why-choose-feastora-title"
-      className="relative isolate overflow-hidden bg-[#14271e] py-20 text-[#f9f2e6] sm:py-28"
+      className="relative isolate overflow-hidden bg-[var(--feastora-ink)] py-20 text-[var(--feastora-white)] sm:py-28"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -right-36 size-[32rem] rounded-full bg-[radial-gradient(circle,rgba(243,169,53,0.16)_0%,transparent_70%)]"
+        className="pointer-events-none absolute -top-40 -right-36 size-[32rem] rounded-full bg-[radial-gradient(circle,rgba(255,107,87,0.16)_0%,transparent_70%)]"
       />
       <div
         aria-hidden="true"
@@ -60,14 +60,14 @@ export function WhyChooseFeastora() {
       />
 
       <div className="relative mx-auto grid w-full max-w-[1640px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch lg:gap-10 lg:px-14">
-        <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[30px] bg-[#f3a935] p-7 text-[#14271e] sm:min-h-[470px] sm:p-10 lg:p-12">
+        <div className="relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[30px] bg-[var(--feastora-accent)] p-7 text-[var(--feastora-ink)] sm:min-h-[470px] sm:p-10 lg:p-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-20 -bottom-28 z-0 size-80 rounded-full border-[34px] border-white/15"
           />
           <div className="relative z-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#14271e]/15 bg-[#14271e]/[0.06] px-3.5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase">
-              <span className="size-1.5 rounded-full bg-[#14271e]" />
+            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--feastora-ink)]/15 bg-[var(--feastora-ink)]/[0.06] px-3.5 py-2 text-[10px] font-bold tracking-[0.16em] uppercase">
+              <span className="size-1.5 rounded-full bg-[var(--feastora-ink)]" />
               The Feastora difference
             </p>
             <h2
@@ -75,9 +75,9 @@ export function WhyChooseFeastora() {
               className="mt-8 max-w-xl font-serif text-4xl leading-[1.05] font-semibold tracking-[-0.045em] sm:text-5xl lg:text-6xl"
             >
               Your gathering deserves{" "}
-              <span className="text-[#fff8e9] italic">great food.</span>
+              <span className="text-[var(--feastora-accent-tint)] italic">great food.</span>
             </h2>
-            <p className="mt-5 max-w-md text-sm leading-7 text-[#14271e]/80 sm:text-base">
+            <p className="mt-5 max-w-md text-sm leading-7 text-[var(--feastora-ink)]/80 sm:text-base">
               Finding the right catering should feel like part of the fun.
               Feastora brings event ideas and menu options together, so you can
               plan with confidence and enjoy the moment.
@@ -85,7 +85,7 @@ export function WhyChooseFeastora() {
           </div>
           <Link
             href="/packages"
-            className="group relative z-10 mt-9 inline-flex h-12 w-fit items-center justify-center gap-2 rounded-full bg-[#14271e] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#234332] focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
+            className="group relative z-10 mt-9 inline-flex h-12 w-fit items-center justify-center gap-2 rounded-full bg-[var(--feastora-ink)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#234332] focus-visible:ring-4 focus-visible:ring-white/50 focus-visible:outline-none"
           >
             Find your catering
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
@@ -96,21 +96,21 @@ export function WhyChooseFeastora() {
           {reasons.map(({ number, title, description, icon: Icon }) => (
             <article
               key={number}
-              className="group flex items-start gap-4 rounded-[22px] border border-white/10 bg-white/[0.045] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[#f3a935]/40 hover:bg-white/[0.075] sm:p-6"
+              className="group flex items-start gap-4 rounded-[22px] border border-white/10 bg-white/[0.045] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--feastora-accent)]/40 hover:bg-white/[0.075] sm:p-6"
             >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#f3a935]/12 text-[#f3a935] transition-colors group-hover:bg-[#f3a935] group-hover:text-[#14271e]">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--feastora-accent)]/12 text-[var(--feastora-accent)] transition-colors group-hover:bg-[var(--feastora-accent)] group-hover:text-[var(--feastora-ink)]">
                 <Icon className="size-5" strokeWidth={1.9} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-serif text-lg font-semibold text-[#fbf4e8] sm:text-xl">
+                  <h3 className="font-serif text-lg font-semibold text-[var(--feastora-white)] sm:text-xl">
                     {title}
                   </h3>
                   <span className="font-serif text-sm text-white/35">
                     {number}
                   </span>
                 </div>
-                <p className="mt-2 text-sm leading-6 text-[#f9f2e6]/65">
+                <p className="mt-2 text-sm leading-6 text-[var(--feastora-white)]/65">
                   {description}
                 </p>
               </div>

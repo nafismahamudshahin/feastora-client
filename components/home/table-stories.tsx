@@ -32,12 +32,12 @@ export function TableStories() {
     >
       <div className="mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold tracking-[0.18em] text-[#9a6b22] uppercase">
+          <p className="text-xs font-bold tracking-[0.18em] text-[var(--feastora-accent-deep)] uppercase">
             At the table
           </p>
           <h2
             id="table-stories-title"
-            className="mt-3 font-serif text-4xl leading-tight font-semibold tracking-[-0.04em] text-[#17231b] sm:text-5xl"
+            className="mt-3 font-serif text-4xl leading-tight font-semibold tracking-[-0.04em] text-[var(--feastora-ink)] sm:text-5xl"
           >
             Good food. Good stories.
           </h2>
@@ -52,7 +52,7 @@ export function TableStories() {
               <div
                 role="img"
                 aria-label="5 out of 5 stars"
-                className="flex gap-1 text-[#f3a935]"
+                className="flex gap-1 text-[var(--feastora-accent)]"
               >
                 {Array.from({ length: 5 }, (_, index) => (
                   <Star
@@ -62,18 +62,18 @@ export function TableStories() {
                   />
                 ))}
               </div>
-              <blockquote className="mt-5 font-serif text-lg leading-7 text-[#27342b] sm:text-xl sm:leading-8">
+              <blockquote className="mt-5 font-serif text-lg leading-7 text-[var(--feastora-ink-soft)] sm:text-xl sm:leading-8">
                 “{story.quote}”
               </blockquote>
               <div className="mt-7 flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className={`flex size-11 items-center justify-center rounded-full ${story.accent} font-serif text-lg font-semibold text-[#27342b]`}
+                  className={`flex size-11 items-center justify-center rounded-full ${story.accent} font-serif text-lg font-semibold text-[var(--feastora-ink-soft)]`}
                 >
                   {story.avatar}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-[#27342b]">
+                  <p className="text-sm font-semibold text-[var(--feastora-ink-soft)]">
                     Sample customer
                   </p>
                   <p className="mt-0.5 text-sm text-[#667067]">{story.event}</p>

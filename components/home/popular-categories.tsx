@@ -44,12 +44,12 @@ export function PopularCategories() {
       <div className="mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
         <div className="mb-9 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.18em] text-[#9a6b22] uppercase">
+            <p className="text-xs font-bold tracking-[0.18em] text-[var(--feastora-accent-deep)] uppercase">
               Find your occasion
             </p>
             <h2
               id="popular-categories-title"
-              className="mt-3 font-serif text-4xl leading-tight font-semibold tracking-[-0.04em] text-[#17231b] sm:text-5xl"
+              className="mt-3 font-serif text-4xl leading-tight font-semibold tracking-[-0.04em] text-[var(--feastora-ink)] sm:text-5xl"
             >
               Popular categories
             </h2>
@@ -73,7 +73,7 @@ export function PopularCategories() {
               key={category.slug}
               href={`/packages?category=${category.slug}`}
               aria-label={`Explore ${category.name} catering`}
-              className="group relative isolate h-[220px] overflow-hidden rounded-[22px] bg-[#172a20] last:col-span-2 focus-visible:ring-4 focus-visible:ring-[#f3a935]/60 focus-visible:outline-none sm:h-[270px] sm:last:col-span-1 lg:h-[330px]"
+              className="group relative isolate h-[220px] overflow-hidden rounded-[22px] bg-[var(--feastora-ink)] last:col-span-2 focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/60 focus-visible:outline-none sm:h-[270px] sm:last:col-span-1 lg:h-[330px]"
             >
               <Image
                 src={category.image}
@@ -82,7 +82,7 @@ export function PopularCategories() {
                 sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#101c16]/90 via-[#101c16]/15 to-transparent transition-colors duration-300 group-hover:from-[#101c16]/95" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--feastora-night)]/90 via-[var(--feastora-night)]/15 to-transparent transition-colors duration-300 group-hover:from-[var(--feastora-night)]/95" />
               <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
                 <p className="text-[10px] font-semibold tracking-[0.15em] text-[#ffc45f] uppercase">
                   Feastora occasions

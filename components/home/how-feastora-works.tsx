@@ -69,7 +69,7 @@ export function HowFeastoraWorks() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-[#f3a935]/10 blur-[100px]"
+        className="pointer-events-none absolute -top-32 left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-[var(--feastora-accent)]/10 blur-[100px]"
       />
 
       <div className="relative mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
@@ -80,15 +80,15 @@ export function HowFeastoraWorks() {
           variants={itemVariants}
           className="mx-auto max-w-2xl text-center"
         >
-          <p className="text-xs font-bold tracking-[0.18em] text-[#9a6b22] uppercase">
+          <p className="text-xs font-bold tracking-[0.18em] text-[var(--feastora-accent-deep)] uppercase">
             How Feastora works
           </p>
           <h2
             id="how-it-works-title"
-            className="mt-4 font-serif text-4xl leading-tight font-semibold tracking-[-0.04em] text-[#17231b] sm:text-5xl"
+            className="mt-4 font-serif text-4xl leading-tight font-semibold tracking-[-0.04em] text-[var(--feastora-ink)] sm:text-5xl"
           >
             Great gatherings,{" "}
-            <span className="text-[#9a6b22] italic">made simpler.</span>
+            <span className="text-[var(--feastora-accent-deep)] italic">made simpler.</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#667067] sm:text-base sm:leading-7">
             From the first menu idea to the day you gather, Feastora helps you
@@ -113,14 +113,14 @@ export function HowFeastoraWorks() {
                 className="group relative overflow-hidden rounded-[26px] border border-[#e9e2d6] bg-white/85 p-6 shadow-[0_12px_40px_rgba(27,39,30,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#e6c58e] hover:shadow-[0_22px_55px_rgba(27,39,30,0.09)] sm:p-8"
               >
                 <div className="flex items-start justify-between">
-                  <span className="flex size-14 items-center justify-center rounded-2xl bg-[#fff3dc] text-[#946019] transition-colors group-hover:bg-[#f3a935] group-hover:text-[#14271e]">
+                  <span className="flex size-14 items-center justify-center rounded-2xl bg-[#fff3dc] text-[#946019] transition-colors group-hover:bg-[var(--feastora-accent)] group-hover:text-[var(--feastora-ink)]">
                     <Icon className="size-6" strokeWidth={1.8} />
                   </span>
-                  <span className="font-serif text-4xl leading-none text-[#e9e2d6] transition-colors group-hover:text-[#f3a935]/55">
+                  <span className="font-serif text-4xl leading-none text-[#e9e2d6] transition-colors group-hover:text-[var(--feastora-accent)]/55">
                     {step.number}
                   </span>
                 </div>
-                <h3 className="mt-8 font-serif text-2xl font-semibold tracking-tight text-[#17231b]">
+                <h3 className="mt-8 font-serif text-2xl font-semibold tracking-tight text-[var(--feastora-ink)]">
                   {step.title}
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-[#667067] sm:text-base sm:leading-7">
@@ -128,7 +128,7 @@ export function HowFeastoraWorks() {
                 </p>
                 <div
                   aria-hidden="true"
-                  className="absolute -right-10 -bottom-16 size-36 rounded-full bg-[#f3a935]/[0.07] transition-transform duration-500 group-hover:scale-150"
+                  className="absolute -right-10 -bottom-16 size-36 rounded-full bg-[var(--feastora-accent)]/[0.07] transition-transform duration-500 group-hover:scale-150"
                 />
               </motion.article>
             )
@@ -144,7 +144,7 @@ export function HowFeastoraWorks() {
         >
           <Link
             href="/packages"
-            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#172a20] px-6 text-sm font-semibold text-white transition hover:bg-[#264332] focus-visible:ring-4 focus-visible:ring-[#f3a935]/35 focus-visible:outline-none"
+            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--feastora-ink)] px-6 text-sm font-semibold text-white transition hover:bg-[var(--feastora-ink-soft)] focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/35 focus-visible:outline-none"
           >
             Explore catering
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

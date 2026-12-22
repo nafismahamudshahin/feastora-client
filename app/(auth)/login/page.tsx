@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 
 const fieldClassName =
-  "h-12 w-full rounded-xl border border-[#d9d4c9] bg-white px-4 text-sm text-[#18231c] outline-none transition focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/20 disabled:cursor-not-allowed disabled:opacity-60"
+  "h-12 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-sm text-[var(--feastora-ink)] outline-none transition focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/20 disabled:cursor-not-allowed disabled:opacity-60"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -34,7 +34,7 @@ export default function LoginPage() {
 
     try {
       const { error } = await authClient.signIn.email({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
         callbackURL: "/",
       })
@@ -64,7 +64,7 @@ export default function LoginPage() {
     return (
       <main
         role="status"
-        className="grid min-h-screen place-items-center bg-[#101c16] px-5 pt-24 text-sm text-[#fbf4e8]/75"
+        className="grid min-h-screen place-items-center bg-[var(--feastora-night)] px-5 pt-24 text-sm text-[var(--feastora-white)]/75"
       >
         Checking your account...
       </main>
@@ -82,7 +82,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <label
             htmlFor="login-email"
-            className="text-sm font-medium text-[#27342b]"
+            className="text-sm font-medium text-[var(--feastora-ink-soft)]"
           >
             Email address
           </label>
@@ -103,7 +103,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <label
             htmlFor="login-password"
-            className="text-sm font-medium text-[#27342b]"
+            className="text-sm font-medium text-[var(--feastora-ink-soft)]"
           >
             Password
           </label>
@@ -133,13 +133,13 @@ export default function LoginPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full rounded-full bg-[#f3a935] text-sm font-semibold text-[#142019] hover:bg-[#ffc056] disabled:opacity-60"
+          className="h-12 w-full rounded-full bg-[var(--feastora-accent)] text-sm font-semibold text-[var(--feastora-ink)] hover:bg-[var(--feastora-accent-hover)] disabled:opacity-60"
         >
           {isSubmitting ? "Signing you in..." : "Sign in"}
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-4 text-xs font-medium tracking-wide text-[#8a918b] uppercase">
+      <div className="my-6 flex items-center gap-4 text-xs font-medium tracking-wide text-[var(--feastora-muted)] uppercase">
         <span className="h-px flex-1 bg-[#e6e0d5]" />
         or sign in with
         <span className="h-px flex-1 bg-[#e6e0d5]" />
@@ -150,7 +150,7 @@ export default function LoginPage() {
         New to Feastora?{" "}
         <Link
           href="/signup"
-          className="font-semibold text-[#8b5d17] underline-offset-4 hover:underline"
+          className="font-semibold text-[var(--feastora-accent-deep)] underline-offset-4 hover:underline"
         >
           Create an account
         </Link>

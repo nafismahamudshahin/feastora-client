@@ -23,7 +23,7 @@ export function ProfileAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f3a935] font-semibold text-[#14271e]",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--feastora-accent)] font-semibold text-[var(--feastora-ink)]",
         className
       )}
     >

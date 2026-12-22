@@ -5,7 +5,7 @@ import { Send } from "lucide-react"
 import { toast } from "sonner"
 
 const fieldClassName =
-  "h-12 w-full rounded-xl border border-[#e4ded2] bg-white px-4 text-sm text-[#18231c] outline-none transition placeholder:text-[#9a9e97] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/20"
+  "h-12 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-sm text-[var(--feastora-ink)] outline-none transition placeholder:text-[var(--feastora-muted)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/20"
 
 export function ContactForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,7 +29,7 @@ export function ContactForm() {
         <div className="space-y-2">
           <label
             htmlFor="contact-name"
-            className="text-sm font-medium text-[#27342b]"
+            className="text-sm font-medium text-[var(--feastora-ink-soft)]"
           >
             Your name
           </label>
@@ -45,7 +45,7 @@ export function ContactForm() {
         <div className="space-y-2">
           <label
             htmlFor="contact-email"
-            className="text-sm font-medium text-[#27342b]"
+            className="text-sm font-medium text-[var(--feastora-ink-soft)]"
           >
             Email address
           </label>
@@ -64,7 +64,7 @@ export function ContactForm() {
       <div className="space-y-2">
         <label
           htmlFor="contact-topic"
-          className="text-sm font-medium text-[#27342b]"
+          className="text-sm font-medium text-[var(--feastora-ink-soft)]"
         >
           What can we help with?
         </label>
@@ -84,7 +84,7 @@ export function ContactForm() {
       <div className="space-y-2">
         <label
           htmlFor="contact-message"
-          className="text-sm font-medium text-[#27342b]"
+          className="text-sm font-medium text-[var(--feastora-ink-soft)]"
         >
           Your message
         </label>
@@ -93,18 +93,18 @@ export function ContactForm() {
           name="message"
           rows={5}
           placeholder="Tell us a little about what you need..."
-          className="w-full resize-y rounded-xl border border-[#e4ded2] bg-white px-4 py-3 text-sm text-[#18231c] transition outline-none placeholder:text-[#9a9e97] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/20"
+          className="w-full resize-y rounded-xl border border-[var(--feastora-border)] bg-white px-4 py-3 text-sm text-[var(--feastora-ink)] transition outline-none placeholder:text-[var(--feastora-muted)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/20"
           required
         />
       </div>
 
       <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xs text-xs leading-5 text-[#858c84]">
+        <p className="max-w-xs text-xs leading-5 text-[var(--feastora-muted)]">
           Your email app will open so you can review and send your message.
         </p>
         <button
           type="submit"
-          className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#172a20] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#264332] focus-visible:ring-4 focus-visible:ring-[#f3a935]/35 focus-visible:outline-none"
+          className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--feastora-ink)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--feastora-ink-soft)] focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/35 focus-visible:outline-none"
         >
           Open email app
           <Send className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

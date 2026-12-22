@@ -89,27 +89,27 @@ export function CateringServicesPage() {
 
   return (
     <main className="bg-[#fbf6ec]">
-      <section className="relative isolate overflow-hidden bg-[#101c16] pt-36 pb-36 text-[#fbf4e8] sm:pt-40 sm:pb-40">
+      <section className="relative isolate overflow-hidden bg-[var(--feastora-night)] pt-36 pb-36 text-[var(--feastora-white)] sm:pt-40 sm:pb-40">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-56 right-[8%] size-[38rem] rounded-full bg-[#f3a935]/10 blur-[130px]"
+          className="pointer-events-none absolute -top-56 right-[8%] size-[38rem] rounded-full bg-[var(--feastora-accent)]/10 blur-[130px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-64 -left-40 size-[34rem] rounded-full bg-[#5b9972]/10 blur-[120px]"
+          className="pointer-events-none absolute -bottom-64 -left-40 size-[34rem] rounded-full bg-[var(--feastora-mint)]/10 blur-[120px]"
         />
         <div className="relative mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[10px] font-semibold tracking-[0.18em] text-[#f3a935] uppercase sm:text-xs">
-            <span className="size-1.5 rounded-full bg-[#f3a935]" />
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[10px] font-semibold tracking-[0.18em] text-[var(--feastora-accent)] uppercase sm:text-xs">
+            <span className="size-1.5 rounded-full bg-[var(--feastora-accent)]" />
             Catering for every occasion
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-5xl leading-[1.02] font-semibold tracking-[-0.05em] sm:text-6xl lg:text-7xl">
             Find the right feast for{" "}
-            <span className="text-[#f3a935] italic">
+            <span className="text-[var(--feastora-accent)] italic">
               your kind of gathering.
             </span>
           </h1>
-          <p className="mt-6 max-w-2xl text-sm leading-7 text-[#fbf4e8]/70 sm:text-base sm:leading-8">
+          <p className="mt-6 max-w-2xl text-sm leading-7 text-[var(--feastora-white)]/70 sm:text-base sm:leading-8">
             Explore catering inspiration for the moments that bring people
             together. Choose an occasion to get started.
           </p>
@@ -118,13 +118,13 @@ export function CateringServicesPage() {
 
       <section className="relative z-10 -mt-24 pb-20 sm:pb-28 lg:-mt-28">
         <div className="mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
-          <div className="rounded-[30px] border border-[#e9e1d4] bg-[#fffdf8] p-5 shadow-[0_32px_90px_rgba(27,39,30,0.12)] sm:p-8 lg:p-10">
+          <div className="rounded-[30px] border border-[var(--feastora-border)] bg-[#fffdf8] p-5 shadow-[0_32px_90px_rgba(27,39,30,0.12)] sm:p-8 lg:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <p className="text-xs font-bold tracking-[0.16em] text-[#9a6b22] uppercase">
+                <p className="text-xs font-bold tracking-[0.16em] text-[var(--feastora-accent-deep)] uppercase">
                   Browse by occasion
                 </p>
-                <h2 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.04em] text-[#17231b] sm:text-4xl">
+                <h2 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.04em] text-[var(--feastora-ink)] sm:text-4xl">
                   What are you celebrating?
                 </h2>
               </div>
@@ -137,7 +137,7 @@ export function CateringServicesPage() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search occasions..."
-                  className="h-12 w-full rounded-full border border-[#e4ded2] bg-white pr-5 pl-11 text-sm text-[#18231c] transition outline-none placeholder:text-[#9a9e97] focus:border-[#c98622] focus:ring-4 focus:ring-[#f3a935]/20"
+                  className="h-12 w-full rounded-full border border-[var(--feastora-border)] bg-white pr-5 pl-11 text-sm text-[var(--feastora-ink)] transition outline-none placeholder:text-[var(--feastora-muted)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/20"
                 />
               </label>
             </div>
@@ -154,8 +154,8 @@ export function CateringServicesPage() {
                   onClick={() => setActiveFilter(filter)}
                   className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
                     activeFilter === filter
-                      ? "bg-[#172a20] text-white"
-                      : "border border-[#e6dfd3] bg-white text-[#667067] hover:border-[#d9b477] hover:text-[#172a20]"
+                      ? "bg-[var(--feastora-ink)] text-white"
+                      : "border border-[#e6dfd3] bg-white text-[#667067] hover:border-[#d9b477] hover:text-[var(--feastora-ink)]"
                   }`}
                 >
                   {filter}
@@ -194,7 +194,7 @@ export function CateringServicesPage() {
                 <motion.article
                   key={service.category}
                   variants={cardVariants}
-                  className="group overflow-hidden rounded-[26px] border border-[#e9e1d4] bg-[#fffdf8] shadow-[0_12px_35px_rgba(27,39,30,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(27,39,30,0.12)]"
+                  className="group overflow-hidden rounded-[26px] border border-[var(--feastora-border)] bg-[#fffdf8] shadow-[0_12px_35px_rgba(27,39,30,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(27,39,30,0.12)]"
                 >
                   <div className="relative h-64 overflow-hidden bg-[#e8e0d3] sm:h-72">
                     <Image
@@ -204,8 +204,8 @@ export function CateringServicesPage() {
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#101c16]/65 via-transparent to-transparent" />
-                    <span className="absolute top-4 left-4 rounded-full border border-white/30 bg-[#101c16]/35 px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-md">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--feastora-night)]/65 via-transparent to-transparent" />
+                    <span className="absolute top-4 left-4 rounded-full border border-white/30 bg-[var(--feastora-night)]/35 px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-md">
                       Feastora occasions
                     </span>
                     <h3 className="absolute right-5 bottom-5 left-5 font-serif text-3xl font-semibold text-white sm:text-4xl">
@@ -230,7 +230,7 @@ export function CateringServicesPage() {
           ) : (
             <div className="mt-5 rounded-[26px] border border-dashed border-[#d9d0c0] bg-white/70 px-6 py-16 text-center">
               <Sparkles className="mx-auto size-7 text-[#b77b22]" />
-              <h3 className="mt-4 font-serif text-2xl font-semibold text-[#17231b]">
+              <h3 className="mt-4 font-serif text-2xl font-semibold text-[var(--feastora-ink)]">
                 No matching occasions
               </h3>
               <p className="mt-2 text-sm text-[#667067]">
@@ -242,7 +242,7 @@ export function CateringServicesPage() {
                   setSearch("")
                   setActiveFilter("All occasions")
                 }}
-                className="mt-5 rounded-full bg-[#172a20] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#264332]"
+                className="mt-5 rounded-full bg-[var(--feastora-ink)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--feastora-ink-soft)]"
               >
                 Clear filters
               </button>
@@ -253,9 +253,9 @@ export function CateringServicesPage() {
 
       <section className="pb-20 sm:pb-28">
         <div className="mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
-          <div className="flex flex-col gap-6 rounded-[28px] bg-[#14271e] px-6 py-9 text-[#fbf4e8] sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between lg:px-14">
+          <div className="flex flex-col gap-6 rounded-[28px] bg-[var(--feastora-ink)] px-6 py-9 text-[var(--feastora-white)] sm:px-10 sm:py-12 lg:flex-row lg:items-center lg:justify-between lg:px-14">
             <div>
-              <p className="text-xs font-bold tracking-[0.16em] text-[#f3a935] uppercase">
+              <p className="text-xs font-bold tracking-[0.16em] text-[var(--feastora-accent)] uppercase">
                 Planning something special?
               </p>
               <h2 className="mt-3 max-w-3xl font-serif text-3xl leading-tight font-semibold tracking-[-0.04em] sm:text-4xl">
@@ -264,7 +264,7 @@ export function CateringServicesPage() {
             </div>
             <Link
               href="/contact"
-              className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#f3a935] px-6 text-sm font-semibold text-[#14271e] transition-colors hover:bg-[#ffc056] focus-visible:ring-4 focus-visible:ring-white/30 focus-visible:outline-none"
+              className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--feastora-accent)] px-6 text-sm font-semibold text-[var(--feastora-ink)] transition-colors hover:bg-[var(--feastora-accent-hover)] focus-visible:ring-4 focus-visible:ring-white/30 focus-visible:outline-none"
             >
               Talk to Feastora
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

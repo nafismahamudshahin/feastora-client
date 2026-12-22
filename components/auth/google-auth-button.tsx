@@ -47,7 +47,7 @@ export function GoogleAuthButton({ callbackURL = "/" }: GoogleAuthButtonProps) {
         disabled={isConnecting}
         aria-busy={isConnecting}
         onClick={handleGoogleSignIn}
-        className="group h-12 w-full rounded-2xl border-[#e4e6e1] bg-white text-sm font-semibold text-[#27342b] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f3a935] hover:bg-[#f3a935] hover:text-[#142019] hover:shadow-[0_10px_28px_rgba(23,35,27,0.18)] focus-visible:ring-[#f3a935]/40 active:translate-y-0 disabled:translate-y-0 disabled:opacity-60"
+        className="group h-12 w-full rounded-2xl border-[#e4e6e1] bg-white text-sm font-semibold text-[var(--feastora-ink-soft)] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--feastora-accent)] hover:bg-[var(--feastora-accent)] hover:text-[var(--feastora-ink)] hover:shadow-[0_10px_28px_rgba(23,35,27,0.18)] focus-visible:ring-[var(--feastora-accent)]/40 active:translate-y-0 disabled:translate-y-0 disabled:opacity-60"
       >
         <span
           aria-hidden="true"

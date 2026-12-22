@@ -144,7 +144,7 @@ export function HomeHero() {
         tabIndex={0}
         onKeyDown={handleKeyDown}
         className={cn(
-          "feastora-hero relative isolate min-h-[100svh] overflow-hidden text-[#fbf4e8] lg:min-h-[min(100svh,940px)]"
+          "feastora-hero relative isolate min-h-[100svh] overflow-hidden text-[var(--feastora-white)] lg:min-h-[min(100svh,940px)]"
         )}
       >
         <AnimatePresence initial={false}>
@@ -182,10 +182,10 @@ export function HomeHero() {
             >
               <motion.span
                 variants={copyItemVariants}
-                className="inline-flex w-fit rounded-full border border-white/35 bg-white/10 px-4 py-2 text-[11px] font-semibold tracking-[0.16em] text-[#fbf4e8] backdrop-blur-sm sm:px-5 sm:text-xs"
+                className="inline-flex w-fit rounded-full border border-white/35 bg-white/10 px-4 py-2 text-[11px] font-semibold tracking-[0.16em] text-[var(--feastora-white)] backdrop-blur-sm sm:px-5 sm:text-xs"
               >
                 CATERING MARKETPLACE{" "}
-                <span className="mx-2 text-[#f3a935]">·</span> PAY AFTER THE
+                <span className="mx-2 text-[var(--feastora-accent)]">·</span> PAY AFTER THE
                 EVENT
               </motion.span>
 
@@ -195,14 +195,14 @@ export function HomeHero() {
                 className="mt-8 font-serif text-[clamp(3.4rem,10vw,9rem)] leading-[0.82] tracking-[-0.065em] sm:mt-10"
               >
                 <span className="block">Catering for</span>
-                <span className="mt-2 block font-serif font-medium text-[#f3a935] italic">
+                <span className="mt-2 block font-serif font-medium text-[var(--feastora-accent)] italic">
                   {slide.title}
                 </span>
               </motion.h1>
 
               <motion.p
                 variants={copyItemVariants}
-                className="mt-8 max-w-[550px] text-base leading-7 text-[#eee5d5]/90 sm:mt-10 sm:text-lg sm:leading-8"
+                className="mt-8 max-w-[550px] text-base leading-7 text-[var(--feastora-paper-soft)]/90 sm:mt-10 sm:text-lg sm:leading-8"
               >
                 {slide.description}
               </motion.p>
@@ -215,7 +215,7 @@ export function HomeHero() {
                   href="/packages"
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "h-12 rounded-full bg-[#f3a935] px-7 text-sm font-semibold text-[#142019] hover:bg-[#ffc056] sm:h-14 sm:px-8 sm:text-base"
+                    "h-12 rounded-full bg-[var(--feastora-accent)] px-7 text-sm font-semibold text-[var(--feastora-ink)] hover:bg-[var(--feastora-accent-hover)] sm:h-14 sm:px-8 sm:text-base"
                   )}
                 >
                   Explore Catering Services
@@ -224,7 +224,7 @@ export function HomeHero() {
                   href="/signup"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
-                    "h-12 rounded-full border-[#f6f0e5]/80 bg-transparent px-7 text-sm font-semibold text-[#fbf4e8] hover:bg-white/10 hover:text-white sm:h-14 sm:px-8 sm:text-base"
+                    "h-12 rounded-full border-[var(--feastora-paper-soft)]/80 bg-transparent px-7 text-sm font-semibold text-[var(--feastora-white)] hover:bg-white/10 hover:text-white sm:h-14 sm:px-8 sm:text-base"
                   )}
                 >
                   Become a Catering Partner
@@ -254,7 +254,7 @@ export function HomeHero() {
               <Button
                 type="button"
                 size="icon-lg"
-                className="size-10 rounded-full bg-[#f3a935] text-[#142019] hover:bg-[#ffc056] sm:size-14"
+                className="size-10 rounded-full bg-[var(--feastora-accent)] text-[var(--feastora-ink)] hover:bg-[var(--feastora-accent-hover)] sm:size-14"
                 aria-label="Next featured event"
                 onClick={() => moveSlide(1)}
               >

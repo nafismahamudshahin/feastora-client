@@ -128,14 +128,14 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
         duration: getMotionDuration(0.45),
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="absolute inset-x-0 top-0 z-30 mx-auto grid w-full max-w-[1640px] grid-cols-[1fr_auto] items-center px-5 py-5 text-[#fbf4e8] sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-14 lg:py-6"
+      className="absolute inset-x-0 top-0 z-30 mx-auto grid w-full max-w-[1640px] grid-cols-[1fr_auto] items-center px-5 py-5 text-[var(--feastora-white)] sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-14 lg:py-6"
     >
       <Link
         href="/"
         className="flex w-fit items-center gap-3"
         aria-label="Feastora home"
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-[#f3a935] text-[#122019]">
+        <span className="flex size-12 items-center justify-center rounded-full bg-[var(--feastora-accent)] text-[var(--feastora-ink)]">
           <Utensils className="size-6" strokeWidth={2.5} />
         </span>
         <span className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -162,14 +162,14 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
             <Link
               key={item.label}
               href={item.href}
-              className="relative py-2 text-[15px] font-medium text-[#f6f0e5]/90 transition-colors hover:text-[#f3a935] xl:text-base"
+              className="relative py-2 text-[15px] font-medium text-[var(--feastora-paper-soft)]/90 transition-colors hover:text-[var(--feastora-accent)] xl:text-base"
               aria-current={isActive ? "page" : undefined}
             >
               {item.label}
               {isActive && (
                 <motion.span
                   layoutId="navbar-active-link"
-                  className="absolute right-0 bottom-0 left-0 h-0.5 bg-[#f3a935]"
+                  className="absolute right-0 bottom-0 left-0 h-0.5 bg-[var(--feastora-accent)]"
                   transition={{
                     duration: getMotionDuration(0.25),
                     ease: [0.22, 1, 0.36, 1],
@@ -193,7 +193,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                 aria-expanded={profileOpen}
                 aria-controls="profile-menu"
                 onClick={() => setProfileOpen((open) => !open)}
-                className="group flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1.5 pr-2.5 pl-1.5 transition hover:border-[#f3a935]/60 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#f3a935] focus-visible:outline-none"
+                className="group flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] py-1.5 pr-2.5 pl-1.5 transition hover:border-[var(--feastora-accent)]/60 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[var(--feastora-accent)] focus-visible:outline-none"
               >
                 <ProfileAvatar
                   imageUrl={user.image}
@@ -227,7 +227,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                         : { opacity: 0, y: -5, scale: 0.98 }
                     }
                     transition={{ duration: getMotionDuration(0.18) }}
-                    className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/10 bg-[#17251d]/95 p-2 text-[#fbf4e8] shadow-[0_24px_70px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+                    className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/10 bg-[var(--feastora-deep)]/95 p-2 text-[var(--feastora-white)] shadow-[0_24px_70px_rgba(0,0,0,0.35)] backdrop-blur-xl"
                   >
                     <div className="border-b border-white/10 px-3 py-3">
                       <p className="truncate text-sm font-semibold">
@@ -243,7 +243,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                         onClick={closeProfileMenu}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                       >
-                        <LayoutDashboard className="size-4 text-[#f3a935]" />
+                        <LayoutDashboard className="size-4 text-[var(--feastora-accent)]" />
                         Dashboard
                       </Link>
                       <Link
@@ -251,7 +251,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                         onClick={closeProfileMenu}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                       >
-                        <UserRound className="size-4 text-[#f3a935]" />
+                        <UserRound className="size-4 text-[var(--feastora-accent)]" />
                         Profile
                       </Link>
                     </div>
@@ -274,7 +274,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
             <div className="hidden items-center gap-7 lg:flex">
               <Link
                 href="/login"
-                className="font-medium transition-colors hover:text-[#f3a935]"
+                className="font-medium transition-colors hover:text-[var(--feastora-accent)]"
               >
                 Login
               </Link>
@@ -282,7 +282,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                 href="/signup"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "h-12 rounded-full bg-[#f3a935] px-8 text-base font-semibold text-[#142019] hover:bg-[#ffc056]"
+                  "h-12 rounded-full bg-[var(--feastora-accent)] px-8 text-base font-semibold text-[var(--feastora-ink)] hover:bg-[var(--feastora-accent-hover)]"
                 )}
               >
                 Register
@@ -340,7 +340,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                 : { opacity: 0, y: -8, scale: 0.98 }
             }
             transition={{ duration: getMotionDuration(0.2) }}
-            className="absolute top-full right-5 left-5 flex origin-top flex-col gap-1 overflow-hidden rounded-2xl border border-white/15 bg-[#17201a]/95 p-4 text-[#fbf4e8] shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:right-8 sm:left-8 lg:hidden"
+            className="absolute top-full right-5 left-5 flex origin-top flex-col gap-1 overflow-hidden rounded-2xl border border-white/15 bg-[#17201a]/95 p-4 text-[var(--feastora-white)] shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:right-8 sm:left-8 lg:hidden"
           >
             {navigation.map((item) => (
               <motion.div
@@ -355,7 +355,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                 <Link
                   href={item.href}
                   onClick={closeMenu}
-                  className="block rounded-xl px-4 py-3 text-sm font-medium text-[#f6f0e5] transition-colors hover:bg-white/10"
+                  className="block rounded-xl px-4 py-3 text-sm font-medium text-[var(--feastora-paper-soft)] transition-colors hover:bg-white/10"
                 >
                   {item.label}
                 </Link>
@@ -376,7 +376,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                   onClick={closeMenu}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
-                    "h-11 rounded-full border-white/30 bg-transparent text-[#fbf4e8] hover:bg-white/10 hover:text-white"
+                    "h-11 rounded-full border-white/30 bg-transparent text-[var(--feastora-white)] hover:bg-white/10 hover:text-white"
                   )}
                 >
                   Login
@@ -386,7 +386,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                   onClick={closeMenu}
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "h-11 rounded-full bg-[#f3a935] text-[#142019] hover:bg-[#ffc056]"
+                    "h-11 rounded-full bg-[var(--feastora-accent)] text-[var(--feastora-ink)] hover:bg-[var(--feastora-accent-hover)]"
                   )}
                 >
                   Register
