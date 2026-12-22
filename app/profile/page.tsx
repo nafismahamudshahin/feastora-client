@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
-import { BadgeCheck, UserRound } from "lucide-react"
+import { toast } from "sonner"
 
 import { authClient } from "@/lib/auth-client"
 
@@ -26,6 +26,57 @@ export default function ProfilePage() {
     )
   }
 
+  return <ProfileEditor key={user.id} user={user} />
+}
+
+type ProfileUser = NonNullable<
+  ReturnType<typeof authClient.useSession>["data"]
+>["user"]
+
+function ProfileEditor({ user }: { user: ProfileUser }) {
+  const { refetch } = authClient.useSession()
+  const [name, setName] = useState(user.name)
+  const [phoneNumber, setPhoneNumber] = useState(user.phoneNumber ?? "")
+  const [location, setLocation] = useState(user.location ?? "")
+  const [bio, setBio] = useState(user.bio ?? "")
+  const [isSaving, setIsSaving] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (!name.trim()) {
+      toast.error("Please enter your name.")
+      return
+    }
+
+    setIsSaving(true)
+
+    try {
+      const { error } = await authClient.updateUser({
+        name: name.trim(),
+        phoneNumber: phoneNumber.trim(),
+        location: location.trim(),
+        bio: bio.trim(),
+      })
+
+      if (error) {
+        toast.error(error.message ?? "We could not update your profile.")
+        return
+      }
+
+      await refetch()
+      toast.success("Your profile has been updated.")
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "We could not update your profile. Please try again."
+      )
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <main className="min-h-screen bg-[#101c16] px-5 pt-36 pb-24 text-[#fbf4e8]">
       <section className="mx-auto max-w-3xl">
@@ -33,47 +84,99 @@ export default function ProfilePage() {
           Your account
         </p>
         <h1 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
-          Your profile
+          Edit your profile
         </h1>
-        <div className="mt-8 rounded-3xl border border-white/10 bg-[#17251d] p-7 shadow-2xl sm:p-10">
-          <div className="flex items-center gap-5">
-            <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#f3a935] font-serif text-3xl font-semibold text-[#14271e]">
-              {user.name.trim().charAt(0).toUpperCase() || "F"}
-            </span>
-            <div className="min-w-0">
-              <h2 className="truncate font-serif text-2xl font-semibold">
-                {user.name}
-              </h2>
-              <p className="mt-1 truncate text-sm text-white/60">
-                {user.email}
-              </p>
+        <form
+          className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-[#17251d] p-7 shadow-2xl sm:p-10"
+          onSubmit={handleSubmit}
+        >
+          <div className="space-y-2">
+            <label htmlFor="profile-name" className="text-sm font-medium">
+              Full name
+            </label>
+            <input
+              id="profile-name"
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
+              maxLength={100}
+              required
+              disabled={isSaving}
+            />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="profile-email" className="text-sm font-medium">
+              Email address
+            </label>
+            <input
+              id="profile-email"
+              type="email"
+              value={user.email}
+              className="h-12 w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-white/55"
+              disabled
+              readOnly
+            />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label htmlFor="profile-phone" className="text-sm font-medium">
+                Phone number
+              </label>
+              <input
+                id="profile-phone"
+                type="tel"
+                autoComplete="tel"
+                value={phoneNumber}
+                onChange={(event) => setPhoneNumber(event.target.value)}
+                placeholder="Add your phone number"
+                className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
+                maxLength={30}
+                disabled={isSaving}
+              />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="profile-location" className="text-sm font-medium">
+                Location
+              </label>
+              <input
+                id="profile-location"
+                autoComplete="address-level2"
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+                placeholder="City, country"
+                className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm outline-none focus:border-[#f3a935]"
+                maxLength={100}
+                disabled={isSaving}
+              />
             </div>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-              <p className="text-xs font-semibold tracking-wide text-white/45 uppercase">
-                Name
-              </p>
-              <p className="mt-2 text-sm font-medium">{user.name}</p>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label htmlFor="profile-bio" className="text-sm font-medium">
+                About you
+              </label>
+              <span className="text-xs text-white/45">{bio.length}/300</span>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-              <p className="text-xs font-semibold tracking-wide text-white/45 uppercase">
-                Email
-              </p>
-              <p className="mt-2 text-sm font-medium break-all">{user.email}</p>
-            </div>
+            <textarea
+              id="profile-bio"
+              rows={4}
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              placeholder="Tell us a little about yourself..."
+              className="w-full resize-y rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm leading-6 outline-none focus:border-[#f3a935]"
+              maxLength={300}
+              disabled={isSaving}
+            />
           </div>
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/65">
-            {user.emailVerified ? (
-              <BadgeCheck className="size-5 text-emerald-300" />
-            ) : (
-              <UserRound className="size-5 text-[#f3a935]" />
-            )}
-            {user.emailVerified
-              ? "Your email address is verified."
-              : "Your email address has not been verified yet."}
-          </div>
-        </div>
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="h-12 rounded-xl bg-[#f3a935] px-6 text-sm font-semibold text-[#142019] transition hover:bg-[#ffc056] disabled:opacity-60"
+          >
+            {isSaving ? "Saving changes..." : "Save profile"}
+          </button>
+        </form>
       </section>
     </main>
   )
