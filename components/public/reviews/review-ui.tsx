@@ -29,7 +29,7 @@ export function ReviewStars({
             aria-label={`${value} star${value === 1 ? "" : "s"}`}
             aria-pressed={rating === value}
             onClick={() => onChange?.(value)}
-            className="rounded-sm text-amber-500 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+            className="rounded-sm text-[var(--feastora-accent)] transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--feastora-accent-deep)]"
           >
             <Star
               className={`size-5 ${value <= rating ? "fill-current" : ""}`}
@@ -39,7 +39,7 @@ export function ReviewStars({
         ) : (
           <Star
             key={value}
-            className={`size-4 ${value <= rating ? "fill-current text-amber-500" : "text-[var(--feastora-border)]"}`}
+            className={`size-4 ${value <= rating ? "fill-current text-[var(--feastora-accent)]" : "text-[var(--feastora-border)]"}`}
             aria-hidden="true"
           />
         )
@@ -93,7 +93,7 @@ export function ReviewForm({
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder="Tell others about your experience..."
-          className="mt-2 w-full resize-y rounded-xl border border-[#e7dfd2] bg-white px-4 py-3 text-sm text-[var(--feastora-ink)] transition outline-none placeholder:text-[var(--feastora-muted)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/15"
+          className="mt-2 w-full resize-y rounded-xl border border-[var(--feastora-border)] bg-white px-4 py-3 text-sm text-[var(--feastora-ink)] transition outline-none placeholder:text-[var(--feastora-muted)] focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/15"
         />
       </label>
       <button
@@ -116,7 +116,7 @@ export function ReviewList({
 }) {
   if (!reviews.length) {
     return (
-      <p className="rounded-2xl border border-dashed border-[#e7dfd2] bg-white/70 p-6 text-sm text-[var(--feastora-muted)]">
+      <p className="rounded-2xl border border-dashed border-[var(--feastora-border)] bg-white/70 p-6 text-sm text-[var(--feastora-muted)]">
         {emptyMessage}
       </p>
     )
