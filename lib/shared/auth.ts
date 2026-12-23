@@ -2,12 +2,13 @@ import "server-only"
 
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "better-auth/adapters/mongodb"
+import { jwt } from "better-auth/plugins"
 import { MongoClient } from "mongodb"
 
 const secret = process.env.BETTER_AUTH_SECRET
 const mongoUri = process.env.MONGODB_URI
-const baseURL =
-  process.env.BETTER_AUTH_URL ?? "http://localhost:3000"
+const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000"
+const authOrigin = new URL(baseURL).origin
 
 if (!secret || secret.length < 32) {
   throw new Error("BETTER_AUTH_SECRET must be set to at least 32 characters")
@@ -21,8 +22,7 @@ const globalForMongo = globalThis as typeof globalThis & {
   mongoClient?: MongoClient
 }
 
-const mongoClient =
-  globalForMongo.mongoClient ?? new MongoClient(mongoUri)
+const mongoClient = globalForMongo.mongoClient ?? new MongoClient(mongoUri)
 
 if (process.env.NODE_ENV !== "production") {
   globalForMongo.mongoClient = mongoClient
@@ -45,6 +45,19 @@ export const auth = betterAuth({
   secret,
   database: mongodbAdapter(database),
   trustedOrigins: [baseURL],
+  plugins: [
+    jwt({
+      jwks: {
+        keyPairConfig: { alg: "ES256" },
+      },
+      jwt: {
+        issuer: authOrigin,
+        audience: authOrigin,
+        expirationTime: "5m",
+        definePayload: ({ user }) => ({ role: user.role }),
+      },
+    }),
+  ],
   emailAndPassword: {
     enabled: true,
     autoSignIn: false,

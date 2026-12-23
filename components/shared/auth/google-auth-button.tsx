@@ -2,14 +2,15 @@
 
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth-client"
+import { Button } from "@/components/shared/ui/button"
+import { authClient } from "@/lib/shared/auth-client"
+import { getSafeCallbackUrl } from "@/lib/shared/safe-callback-url"
 
 type GoogleAuthButtonProps = {
   callbackURL?: string
 }
 
-export function GoogleAuthButton({ callbackURL = "/" }: GoogleAuthButtonProps) {
+export function GoogleAuthButton({ callbackURL }: GoogleAuthButtonProps) {
   const [errorMessage, setErrorMessage] = useState("")
   const [isConnecting, setIsConnecting] = useState(false)
 
@@ -20,7 +21,12 @@ export function GoogleAuthButton({ callbackURL = "/" }: GoogleAuthButtonProps) {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL,
+        callbackURL:
+          callbackURL ??
+          getSafeCallbackUrl(
+            new URLSearchParams(window.location.search).get("callbackURL"),
+            window.location.origin
+          ),
       })
 
       if (error) {

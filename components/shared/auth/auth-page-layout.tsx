@@ -64,7 +64,9 @@ export function AuthPageLayout({
               </p>
               <h2 className="mt-6 font-serif text-5xl leading-[1.03] tracking-[-0.04em] xl:text-6xl">
                 Moments are better around the{" "}
-                <span className="text-[var(--feastora-accent)] italic">table.</span>
+                <span className="text-[var(--feastora-accent)] italic">
+                  table.
+                </span>
               </h2>
               <p className="mt-6 max-w-sm text-base leading-7 text-[var(--feastora-white)]/78">
                 Bring people together with food worth remembering. Find a

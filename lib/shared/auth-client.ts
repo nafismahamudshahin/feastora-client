@@ -22,6 +22,11 @@ export const authClient = createAuthClient({
           required: false,
           input: true,
         },
+        role: {
+          type: "string",
+          required: false,
+          input: false,
+        },
       },
     }),
   ],
