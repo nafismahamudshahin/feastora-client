@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, Camera, Mail, MapPin, Utensils, X } from "lucide-react"
 import { motion, useReducedMotion, type Variants } from "framer-motion"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/shared/ui/button"
 
 const linkGroups = [
   {

@@ -15,10 +15,10 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { toast } from "sonner"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/shared/ui/button"
 import { ProfileAvatar } from "@/components/shared/profile-avatar"
-import { authClient } from "@/lib/auth-client"
-import { cn } from "@/lib/utils"
+import { authClient } from "@/lib/shared/auth-client"
+import { cn } from "@/lib/shared/utils"
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -247,7 +247,7 @@ export function SiteNavbar({ onMenuOpenChange }: SiteNavbarProps) {
                         Dashboard
                       </Link>
                       <Link
-                        href="/profile"
+                        href="/dashboard/profile"
                         onClick={closeProfileMenu}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                       >
