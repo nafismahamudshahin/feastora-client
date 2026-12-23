@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight, Mail, MapPin } from "lucide-react"
 
-import { ContactForm } from "@/components/contact/contact-form"
+import { ContactForm } from "@/components/public/contact/contact-form"
 
 export default function ContactPage() {
   return (
@@ -24,7 +24,9 @@ export default function ContactPage() {
           </p>
           <h1 className="mt-6 max-w-3xl font-serif text-5xl leading-[1.02] font-semibold tracking-[-0.05em] sm:text-6xl lg:text-7xl">
             Let’s talk about your{" "}
-            <span className="text-[var(--feastora-accent)] italic">next gathering.</span>
+            <span className="text-[var(--feastora-accent)] italic">
+              next gathering.
+            </span>
           </h1>
           <p className="mt-6 max-w-xl text-sm leading-7 text-[var(--feastora-white)]/70 sm:text-base sm:leading-8">
             Questions about catering, your event, or joining Feastora? Send us a
