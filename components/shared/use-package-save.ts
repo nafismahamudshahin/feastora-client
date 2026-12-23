@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import {
+  fetchSavedPackages,
   savePackage,
   unsavePackage,
 } from "@/lib/customer/saved-packages-api"
@@ -31,6 +32,18 @@ export function usePackageSave(packageId: string, packageName: string) {
       window.removeEventListener(SAVED_PACKAGES_EVENT, sync)
     }
   }, [packageId])
+
+  useEffect(() => {
+    if (isSessionPending || !session?.user) return
+    const controller = new AbortController()
+    fetchSavedPackages()
+      .then((result) => {
+        if (controller.signal.aborted) return
+        setSavedPackageIds(result.packageIds)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [isSessionPending, session?.user])
 
   const toggleSave = useCallback(async () => {
     if (!isSessionPending && !session?.user) {
