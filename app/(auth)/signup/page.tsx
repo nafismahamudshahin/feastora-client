@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation"
 import { Eye, EyeOff } from "lucide-react"
 import { toast } from "sonner"
 
-import { AuthPageLayout } from "@/components/auth/auth-page-layout"
-import { GoogleAuthButton } from "@/components/auth/google-auth-button"
-import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth-client"
+import { AuthPageLayout } from "@/components/shared/auth/auth-page-layout"
+import { GoogleAuthButton } from "@/components/shared/auth/google-auth-button"
+import { Button } from "@/components/shared/ui/button"
+import { authClient } from "@/lib/shared/auth-client"
+import { getSafeCallbackUrl } from "@/lib/shared/safe-callback-url"
 
 const fieldClassName =
   "h-12 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-sm text-[var(--feastora-ink)] outline-none transition focus:border-[var(--feastora-accent-deep)] focus:ring-4 focus:ring-[var(--feastora-accent)]/20 disabled:cursor-not-allowed disabled:opacity-60"
@@ -27,7 +28,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (!isSessionPending && session?.user) {
-      router.replace("/")
+      router.replace(getCurrentCallbackUrl())
     }
   }, [isSessionPending, router, session?.user])
 
@@ -64,13 +65,14 @@ export default function SignupPage() {
     }
 
     setIsSubmitting(true)
+    const callbackURL = getCurrentCallbackUrl()
 
     try {
       const { error } = await authClient.signUp.email({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
-        callbackURL: "/login",
+        callbackURL: `/login?callbackURL=${encodeURIComponent(callbackURL)}`,
       })
 
       if (error) {
@@ -81,7 +83,7 @@ export default function SignupPage() {
       }
 
       toast.success("Account created successfully. Please sign in.")
-      router.replace("/login")
+      router.replace(`/login?callbackURL=${encodeURIComponent(callbackURL)}`)
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -253,6 +255,15 @@ export default function SignupPage() {
         Already have an account?{" "}
         <Link
           href="/login"
+          onClick={(event) => {
+            const callbackURL = getCurrentCallbackUrl()
+            if (callbackURL !== "/") {
+              event.preventDefault()
+              router.push(
+                `/login?callbackURL=${encodeURIComponent(callbackURL)}`
+              )
+            }
+          }}
           className="font-semibold text-[var(--feastora-accent-deep)] underline-offset-4 hover:underline"
         >
           Sign in
@@ -276,5 +287,12 @@ export default function SignupPage() {
         .
       </p>
     </AuthPageLayout>
+  )
+}
+
+function getCurrentCallbackUrl() {
+  return getSafeCallbackUrl(
+    new URLSearchParams(window.location.search).get("callbackURL"),
+    window.location.origin
   )
 }
