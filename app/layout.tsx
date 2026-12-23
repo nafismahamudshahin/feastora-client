@@ -1,10 +1,11 @@
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
+import { FeastoraToaster } from "@/components/shared/feastora-toaster"
+import { PendingSaveHandler } from "@/components/shared/pending-save-handler"
 import { ThemeProvider } from "@/components/shared/theme-provider"
 import { SiteShell } from "@/components/shared/site-shell"
 import { cn } from "@/lib/shared/utils"
-import { Toaster } from "sonner"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -31,7 +32,8 @@ export default function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <Toaster position="top-right" richColors />
+          <FeastoraToaster />
+          <PendingSaveHandler />
           <SiteShell>{children}</SiteShell>
         </ThemeProvider>
       </body>
