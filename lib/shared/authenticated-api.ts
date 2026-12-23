@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 
 import { auth } from "@/lib/shared/auth"
 
-export type AuthenticatedApiMethod = "GET" | "POST" | "PATCH"
+export type AuthenticatedApiMethod = "GET" | "POST" | "PATCH" | "DELETE"
 export type AuthenticatedApiRole = "customer" | "manager"
 
 export async function forwardAuthenticatedApiRequest(
@@ -69,15 +69,18 @@ export async function forwardAuthenticatedApiRequest(
   let body: string | undefined
 
   if (method !== "GET") {
-    body = await request.text()
+    const rawBody = await request.text()
 
-    try {
-      JSON.parse(body)
-    } catch {
-      return NextResponse.json(
-        { error: "Request body must be valid JSON" },
-        { status: 400 }
-      )
+    if (rawBody.trim()) {
+      try {
+        JSON.parse(rawBody)
+      } catch {
+        return NextResponse.json(
+          { error: "Request body must be valid JSON" },
+          { status: 400 }
+        )
+      }
+      body = rawBody
     }
   }
 
