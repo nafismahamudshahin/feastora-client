@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server"
+
+export async function forwardPublicPackagesRequest(path: string) {
+  const backendUrl =
+    process.env.FEASTORA_SERVER_URL ||
+    (process.env.NODE_ENV === "development"
+      ? "http://localhost:5000"
+      : undefined)
+
+  if (!backendUrl) {
+    return NextResponse.json(
+      { error: "Set FEASTORA_SERVER_URL to the backend server origin" },
+      { status: 503 }
+    )
+  }
+
+  let baseUrl: URL
+
+  try {
+    baseUrl = new URL(backendUrl)
+  } catch {
+    return NextResponse.json(
+      { error: "FEASTORA_SERVER_URL must be a valid URL" },
+      { status: 503 }
+    )
+  }
+
+  if (
+    (baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") ||
+    baseUrl.pathname !== "/" ||
+    baseUrl.search ||
+    baseUrl.hash
+  ) {
+    return NextResponse.json(
+      { error: "FEASTORA_SERVER_URL must be an HTTP(S) server origin" },
+      { status: 503 }
+    )
+  }
+
+  try {
+    const response = await fetch(`${baseUrl.origin}${path}`, {
+      cache: "no-store",
+    })
+    const data: unknown = await response.json()
+
+    return NextResponse.json(data, { status: response.status })
+  } catch {
+    return NextResponse.json(
+      { error: "Could not load catering packages" },
+      { status: 502 }
+    )
+  }
+}
