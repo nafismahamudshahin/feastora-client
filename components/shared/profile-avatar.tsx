@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 
-import { cn } from "@/lib/utils"
-import { getSafeProfileImageUrl } from "@/lib/profile-image"
+import { cn } from "@/lib/shared/utils"
+import { getSafeProfileImageUrl } from "@/lib/shared/profile-image"
 
 type ProfileAvatarProps = {
   imageUrl?: string | null
