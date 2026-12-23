@@ -19,8 +19,8 @@ export default function CustomerSavedPackagesPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    setIsLoading(true)
+  const load = useCallback(async (showLoader = false) => {
+    if (showLoader) setIsLoading(true)
     try {
       const result = await fetchSavedPackages()
       setPackages(result.packages)
@@ -32,14 +32,14 @@ export default function CustomerSavedPackagesPage() {
           : "Could not load your saved packages"
       )
     } finally {
-      setIsLoading(false)
+      if (showLoader) setIsLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    void Promise.resolve().then(load)
+    void Promise.resolve().then(() => load(true))
     const onSavedChange = () => {
-      void load()
+      void load(false)
     }
     window.addEventListener(SAVED_PACKAGES_EVENT, onSavedChange)
     return () => window.removeEventListener(SAVED_PACKAGES_EVENT, onSavedChange)

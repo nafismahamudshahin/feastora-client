@@ -16,14 +16,22 @@ export function getSavedPackageIds(): string[] {
 }
 
 export function setSavedPackageIds(ids: string[]) {
+  const previous = getSavedPackageIds()
+  const changed =
+    previous.length !== ids.length ||
+    previous.some((id, index) => id !== ids[index])
+
   try {
     window.localStorage.setItem(SAVED_PACKAGES_KEY, JSON.stringify(ids))
   } catch {
     // Ignore storage errors; the toggle still works for this visit.
   }
-  window.dispatchEvent(
-    new CustomEvent<string[]>(SAVED_PACKAGES_EVENT, { detail: ids })
-  )
+
+  if (changed) {
+    window.dispatchEvent(
+      new CustomEvent<string[]>(SAVED_PACKAGES_EVENT, { detail: ids })
+    )
+  }
 }
 
 export function addSavedPackageId(id: string) {
