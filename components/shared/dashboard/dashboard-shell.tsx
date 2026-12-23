@@ -4,17 +4,18 @@ import { useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
-  Activity,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   CreditCard,
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
-  Settings,
   Store,
+  Tags,
+  UserCog,
   UsersRound,
   Utensils,
   X,
@@ -61,13 +62,23 @@ const roleDetails: Record<
     description: "Plan something delicious",
     navigation: [
       { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
+      { label: "Explore packages", href: "/packages", icon: Store },
       {
-        label: "My bookings",
+        label: "Saved packages",
+        href: "/dashboard/customer/saved-packages",
+        icon: Heart,
+      },
+      {
+        label: "My booking",
         href: "/dashboard/customer/bookings",
         icon: CalendarDays,
       },
-      { label: "Saved caterers", icon: Store },
-      { label: "My profile", href: "/dashboard/profile", icon: UserRound },
+      {
+        label: "Payments",
+        href: "/dashboard/customer/payments",
+        icon: CreditCard,
+      },
+      { label: "Profile", href: "/dashboard/profile", icon: UserRound },
     ],
   },
   manager: {
@@ -103,10 +114,12 @@ const roleDetails: Record<
     description: "Feastora platform",
     navigation: [
       { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
-      { label: "Platform activity", icon: Activity },
-      { label: "Marketplace", icon: Store },
-      { label: "Team & access", icon: UsersRound },
-      { label: "Settings", icon: Settings },
+      { label: "Managers", href: "/dashboard/admin/managers", icon: UserCog },
+      { label: "Customers", href: "/dashboard/admin/customers", icon: UsersRound },
+      { label: "Packages", href: "/dashboard/admin/packages", icon: Store },
+      { label: "Categories", href: "/dashboard/admin/categories", icon: Tags },
+      { label: "Bookings", href: "/dashboard/admin/bookings", icon: CalendarDays },
+      { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
     ],
   },
 }
