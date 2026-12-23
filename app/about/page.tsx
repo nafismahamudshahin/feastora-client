@@ -3,7 +3,7 @@ import Link from "next/link"
 import {
   ArrowRight,
   Heart,
-  Sparkles,
+  PartyPopper,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react"
@@ -29,7 +29,7 @@ const values: {
     title: "Celebrate every occasion",
     description:
       "From a family get-together to a big day, every gathering deserves care.",
-    icon: Sparkles,
+    icon: PartyPopper,
   },
 ]
 
@@ -47,12 +47,14 @@ export default function AboutPage() {
         />
         <div className="relative mx-auto w-full max-w-[1640px] px-5 sm:px-8 lg:px-14">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[10px] font-semibold tracking-[0.18em] text-[var(--feastora-accent)] uppercase sm:text-xs">
-            <span className="size-1.5 rounded-full bg-[var(--feastora-accent)]" />A little
-            about us
+            <span className="size-1.5 rounded-full bg-[var(--feastora-accent)]" />
+            A little about us
           </p>
           <h1 className="mt-6 max-w-4xl font-serif text-5xl leading-[1.02] font-semibold tracking-[-0.05em] sm:text-6xl lg:text-7xl">
             Bringing people together,{" "}
-            <span className="text-[var(--feastora-accent)] italic">one feast at a time.</span>
+            <span className="text-[var(--feastora-accent)] italic">
+              one feast at a time.
+            </span>
           </h1>
           <p className="mt-6 max-w-2xl text-sm leading-7 text-[var(--feastora-white)]/70 sm:text-base sm:leading-8">
             Feastora makes it easier to discover catering for the moments that
