@@ -375,3 +375,64 @@
     animation: none;
   }
 }
+
+.feastora-toast {
+  border-radius: 18px !important;
+  box-shadow: 0 20px 55px rgb(16 24 39 / 34%) !important;
+  backdrop-filter: blur(16px);
+  padding: 14px 16px !important;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease !important;
+}
+
+.feastora-toast::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--feastora-accent),
+    var(--feastora-mint)
+  );
+  content: "";
+}
+
+.feastora-toast__title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+
+.feastora-toast__description {
+  font-size: 12px !important;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 68%) !important;
+}
+
+.feastora-toast__icon svg {
+  filter: drop-shadow(0 2px 8px rgb(255 107 87 / 35%));
+}
+
+.feastora-toast__close {
+  background: rgb(255 255 255 / 10%) !important;
+  border: 1px solid rgb(255 255 255 / 12%) !important;
+  color: rgb(255 255 255 / 70%) !important;
+  border-radius: 999px !important;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.feastora-toast__close:hover {
+  background: rgb(255 255 255 / 20%) !important;
+  color: #fff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feastora-toast {
+    transition: opacity 0.2s ease !important;
+  }
+}
