@@ -8,7 +8,7 @@ import {
   CalendarCheck2,
   CircleDollarSign,
   Package,
-  Sparkles,
+  UserCog,
   UsersRound,
   UtensilsCrossed,
 } from "lucide-react"
@@ -119,7 +119,7 @@ export function AdminDashboardPage() {
 
   const stats = [
     { label: "Customers", value: "1,240", icon: UsersRound, dark: false },
-    { label: "Catering managers", value: "58", icon: Sparkles, dark: false },
+    { label: "Catering managers", value: "58", icon: UserCog, dark: false },
     {
       label: "Packages",
       value: packageCount !== null ? packageCount.toLocaleString("en-BD") : "—",
