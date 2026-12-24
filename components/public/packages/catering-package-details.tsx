@@ -12,7 +12,6 @@ import {
   CircleDollarSign,
   Clock3,
   Heart,
-  Sparkles,
   UsersRound,
   UtensilsCrossed,
 } from "lucide-react"
@@ -452,7 +451,7 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
               aria-hidden="true"
               className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-[var(--feastora-accent-tint)] text-[var(--feastora-accent-deep)]"
             >
-              <Sparkles className="size-5" />
+              <UtensilsCrossed className="size-5" aria-hidden="true" />
             </div>
             <p className="font-semibold text-[var(--feastora-ink)]">
               {error ? "We couldn’t find this package" : "Loading package…"}
