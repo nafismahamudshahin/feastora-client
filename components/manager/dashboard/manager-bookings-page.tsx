@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { MANUAL_CHANNEL_LABELS } from "@/components/customer/manual-payment-modal"
 import {
   fetchManagerBookings,
   updateManagerBookingStatus,
@@ -277,6 +278,45 @@ export function ManagerBookingsPage() {
                     <p className="mt-2 text-xs leading-5 text-[var(--feastora-muted)]">
                       {getPaymentDescription(booking)}
                     </p>
+                    {booking.payment.manualDetails && (
+                      <dl className="mt-3 space-y-1 rounded-xl border border-[#f0dfc2] bg-white p-3 text-[11px] text-[var(--feastora-ink-soft)]">
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[var(--feastora-muted)]">Channel</dt>
+                          <dd className="font-semibold">
+                            {MANUAL_CHANNEL_LABELS[
+                              booking.payment.manualDetails.channel
+                            ] ?? booking.payment.manualDetails.channel}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[var(--feastora-muted)]">Sender</dt>
+                          <dd className="truncate font-semibold">
+                            {booking.payment.manualDetails.senderName}
+                          </dd>
+                        </div>
+                        {booking.payment.manualDetails.senderNumber && (
+                          <div className="flex justify-between gap-2">
+                            <dt className="text-[var(--feastora-muted)]">Number</dt>
+                            <dd className="font-mono font-semibold">
+                              {booking.payment.manualDetails.senderNumber}
+                            </dd>
+                          </div>
+                        )}
+                        {booking.payment.manualDetails.transactionId && (
+                          <div className="flex justify-between gap-2">
+                            <dt className="text-[var(--feastora-muted)]">TrxID</dt>
+                            <dd className="truncate font-mono font-semibold">
+                              {booking.payment.manualDetails.transactionId}
+                            </dd>
+                          </div>
+                        )}
+                        {booking.payment.manualDetails.note && (
+                          <p className="border-t border-[#f0dfc2] pt-1.5 text-[11px] text-[var(--feastora-muted)]">
+                            {booking.payment.manualDetails.note}
+                          </p>
+                        )}
+                      </dl>
+                    )}
                     {booking.payment.status === "manual_pending" && (
                       <div className="mt-4 grid grid-cols-2 gap-2">
                         <button

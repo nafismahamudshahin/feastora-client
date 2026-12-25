@@ -28,11 +28,13 @@ import { cn } from "@/lib/shared/utils"
 import {
   createManagerPackage,
   fetchManagerPackage,
-  fetchManagerPackages,
+  fetchManagerPackagesWithStatus,
   updateManagerPackage,
   type ManagerCateringPackage as CateringPackage,
   type ManagerMenuItem as MenuItem,
 } from "@/lib/manager/packages-api"
+import type { ManagerSuspensionInfo } from "@/lib/manager/overview-api"
+import { ManagerSuspensionBanner } from "./overview/manager-suspension-banner"
 
 type ManagerSection = "booking-requests" | "events" | "payments"
 
@@ -221,6 +223,9 @@ export function ManagerSectionPage({ section }: { section: ManagerSection }) {
 
 export function ManagerPackagesPage() {
   const [packages, setPackages] = useState<CateringPackage[]>([])
+  const [suspension, setSuspension] = useState<ManagerSuspensionInfo | null>(
+    null
+  )
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
@@ -230,10 +235,11 @@ export function ManagerPackagesPage() {
 
     async function loadPackages() {
       try {
-        const result = await fetchManagerPackages()
+        const result = await fetchManagerPackagesWithStatus()
 
         if (!cancelled) {
-          setPackages(result)
+          setPackages(result.packages)
+          setSuspension(result.suspension)
           setError(null)
         }
       } catch (loadError) {
@@ -277,6 +283,7 @@ export function ManagerPackagesPage() {
           </Link>
         }
       />
+      {suspension?.active && <ManagerSuspensionBanner suspension={suspension} />}
       <ManagerPanel
         title="Your packages"
         description="Published and draft catering packages will be listed here."

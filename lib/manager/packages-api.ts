@@ -1,3 +1,5 @@
+import type { ManagerSuspensionInfo } from "@/lib/manager/overview-api"
+
 export type ManagerMenuItem = {
   name: string
   category: string
@@ -13,12 +15,14 @@ export type ManagerCateringPackage = {
   pricePerPerson: number
   minimumGuests: number
   menuItems: ManagerMenuItem[]
+  adminHidden?: boolean
+  managerSuspended?: boolean
   createdAt: string
 }
 
 export type ManagerPackageInput = Omit<
   ManagerCateringPackage,
-  "id" | "createdAt"
+  "id" | "createdAt" | "adminHidden" | "managerSuspended"
 >
 
 async function requestManagerPackages(
@@ -34,6 +38,7 @@ async function requestManagerPackages(
     error?: string
     packages?: ManagerCateringPackage[]
     package?: ManagerCateringPackage
+    suspension?: ManagerSuspensionInfo
   }
 
   if (!response.ok) {
@@ -43,7 +48,7 @@ async function requestManagerPackages(
   return result
 }
 
-export async function fetchManagerPackages() {
+export async function fetchManagerPackagesWithStatus() {
   const result = await requestManagerPackages(
     "/api/manager/packages",
     "Could not load your packages"
@@ -53,6 +58,14 @@ export async function fetchManagerPackages() {
     throw new Error("The package service returned an invalid response")
   }
 
+  return {
+    packages: result.packages,
+    suspension: result.suspension ?? null,
+  }
+}
+
+export async function fetchManagerPackages() {
+  const result = await fetchManagerPackagesWithStatus()
   return result.packages
 }
 
