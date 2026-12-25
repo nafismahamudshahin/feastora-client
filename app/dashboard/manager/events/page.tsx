@@ -1,5 +1,5 @@
-import { ManagerSectionPage } from "@/components/manager/dashboard/manager-pages"
+import { ManagerEventsPageView } from "@/components/manager/dashboard/manager-events-page"
 
 export default function ManagerEvents() {
-  return <ManagerSectionPage section="events" />
+  return <ManagerEventsPageView />
 }
