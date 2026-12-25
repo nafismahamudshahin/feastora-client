@@ -203,7 +203,7 @@ export function FeastoraAssistant() {
   const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
-    if (!isOpen || packages.length) return
+    if (!isOpen) return
     const controller = new AbortController()
     fetchPublicPackages({ limit: 100 }, controller.signal)
       .then((result) => {
@@ -211,7 +211,7 @@ export function FeastoraAssistant() {
       })
       .catch(() => {})
     return () => controller.abort()
-  }, [isOpen, packages.length])
+  }, [isOpen])
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
