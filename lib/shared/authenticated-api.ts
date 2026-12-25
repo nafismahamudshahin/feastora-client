@@ -6,7 +6,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/lib/shared/auth"
 
 export type AuthenticatedApiMethod = "GET" | "POST" | "PATCH" | "DELETE"
-export type AuthenticatedApiRole = "customer" | "manager"
+export type AuthenticatedApiRole = "customer" | "manager" | "admin"
 
 export async function forwardAuthenticatedApiRequest(
   request: Request,
