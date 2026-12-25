@@ -1,20 +1,35 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { motion, useReducedMotion } from "framer-motion"
 import {
+  AlertCircle,
   ArrowRight,
+  BadgeCheck,
+  CalendarClock,
   CalendarDays,
   Check,
   CircleDollarSign,
   Clock3,
+  CreditCard,
+  Globe,
   LoaderCircle,
   MapPin,
   RefreshCw,
+  Search,
+  ShieldCheck,
   UsersRound,
+  Wallet,
+  X,
 } from "lucide-react"
 import { toast } from "sonner"
 
+import {
+  BOOKING_STATUS_META,
+  formatBdt,
+  formatShortDate,
+} from "@/components/admin/overview/format"
 import {
   fetchCustomerBookings,
   requestCustomerBookingPayment,
@@ -24,7 +39,14 @@ import type {
   BookingPaymentMethod,
   BookingStatus,
   CateringBooking,
+  ManualPaymentDetails,
 } from "@/lib/shared/booking-types"
+import { cn } from "@/lib/shared/utils"
+
+import {
+  MANUAL_CHANNEL_LABELS,
+  ManualPaymentModal,
+} from "./manual-payment-modal"
 
 const progressStatuses: BookingStatus[] = [
   "requested",
@@ -35,22 +57,64 @@ const progressStatuses: BookingStatus[] = [
 ]
 
 const statusLabels: Record<BookingStatus, string> = {
-  requested: "Request sent",
+  requested: "Requested",
   confirmed: "Confirmed",
   preparing: "Preparing",
-  in_progress: "Event in progress",
-  completed: "Event complete",
+  in_progress: "In progress",
+  completed: "Completed",
   cancelled: "Cancelled",
 }
 
+const paymentMethodLabel: Record<BookingPaymentMethod, string> = {
+  stripe: "Stripe",
+  sslcommerz: "SSLCommerz",
+  manual: "Manual payment",
+}
+
+type BookingTab = "all" | "active" | "completed" | "due" | "cancelled"
+
+const FILTER_TABS: { value: BookingTab; label: string }[] = [
+  { value: "all", label: "All bookings" },
+  { value: "active", label: "Upcoming" },
+  { value: "completed", label: "Completed" },
+  { value: "due", label: "Payment due" },
+  { value: "cancelled", label: "Cancelled" },
+]
+
+function BookingsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading your bookings" className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="h-[126px] animate-pulse rounded-[20px] bg-[var(--feastora-night)]/18" />
+        {[0, 1, 2].map((item) => (
+          <div
+            key={item}
+            className="h-[126px] animate-pulse rounded-[20px] border border-[var(--feastora-border)] bg-white"
+          />
+        ))}
+      </div>
+      <div className="h-[260px] animate-pulse rounded-[24px] border border-[var(--feastora-border)] bg-white" />
+      <div className="h-[260px] animate-pulse rounded-[24px] border border-[var(--feastora-border)] bg-white" />
+    </div>
+  )
+}
+
 export function CustomerBookingsPage() {
+  const prefersReducedMotion = useReducedMotion()
   const [bookings, setBookings] = useState<CateringBooking[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [paymentNotice, setPaymentNotice] = useState<string | null>(null)
   const [workingBookingId, setWorkingBookingId] = useState<string | null>(null)
+  const [tab, setTab] = useState<BookingTab>("all")
+  const [search, setSearch] = useState("")
+  const [manualModalBooking, setManualModalBooking] =
+    useState<CateringBooking | null>(null)
 
-  const loadBookings = useCallback(async () => {
+  const loadBookings = useCallback(async (isInitial = false) => {
+    if (isInitial) setIsLoading(true)
+    else setIsRefreshing(true)
     try {
       setBookings(await fetchCustomerBookings())
       setError(null)
@@ -62,6 +126,7 @@ export function CustomerBookingsPage() {
       )
     } finally {
       setIsLoading(false)
+      setIsRefreshing(false)
     }
   }, [])
 
@@ -129,7 +194,7 @@ export function CustomerBookingsPage() {
               booking.payment.status === "paid"
           )
         ) {
-          setPaymentNotice("Stripe payment confirmed.")
+          setPaymentNotice("Stripe payment confirmed successfully.")
         } else if (returnedFromStripe && !verificationFailed) {
           setPaymentNotice(
             "Payment status is still processing. Refresh in a moment."
@@ -160,10 +225,10 @@ export function CustomerBookingsPage() {
       const result = await verifyCustomerStripePayment(bookingId)
       setPaymentNotice(
         result.paymentConfirmed
-          ? "Stripe payment confirmed."
+          ? "Stripe payment confirmed successfully."
           : "Payment is still processing. Refresh in a moment."
       )
-      await loadBookings()
+      await loadBookings(false)
     } catch (requestError) {
       const message =
         requestError instanceof Error
@@ -176,20 +241,16 @@ export function CustomerBookingsPage() {
     }
   }
 
-  async function handlePayment(
+  async function handleOnlinePayment(
     bookingId: string,
-    method: BookingPaymentMethod
+    method: "stripe" | "sslcommerz"
   ) {
     setWorkingBookingId(bookingId)
     try {
       const result = await requestCustomerBookingPayment(bookingId, method)
       if (result.checkoutUrl) {
         window.location.assign(result.checkoutUrl)
-        return
       }
-
-      toast.success("Manual payment request sent to the caterer.")
-      await loadBookings()
     } catch (requestError) {
       toast.error(
         requestError instanceof Error
@@ -201,308 +262,673 @@ export function CustomerBookingsPage() {
     }
   }
 
+  async function handleManualSubmit(
+    bookingId: string,
+    details: ManualPaymentDetails
+  ) {
+    setWorkingBookingId(bookingId)
+    try {
+      await requestCustomerBookingPayment(bookingId, "manual", details)
+      toast.success(
+        "Manual payment details submitted! The caterer will verify it shortly."
+      )
+      await loadBookings(false)
+    } finally {
+      setWorkingBookingId(null)
+    }
+  }
+
+  const stats = useMemo(() => {
+    let active = 0
+    let completed = 0
+    let due = 0
+    for (const b of bookings) {
+      if (
+        ["requested", "confirmed", "preparing", "in_progress"].includes(
+          b.status
+        )
+      ) {
+        active += 1
+      }
+      if (b.status === "completed") {
+        completed += 1
+        if (b.payment.status === "due") due += 1
+      }
+    }
+    return { total: bookings.length, active, completed, due }
+  }, [bookings])
+
+  const filteredBookings = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return bookings.filter((item) => {
+      if (tab === "active") {
+        if (
+          !["requested", "confirmed", "preparing", "in_progress"].includes(
+            item.status
+          )
+        ) {
+          return false
+        }
+      } else if (tab === "completed" && item.status !== "completed") {
+        return false
+      } else if (
+        tab === "due" &&
+        !(item.status === "completed" && item.payment.status === "due")
+      ) {
+        return false
+      } else if (tab === "cancelled" && item.status !== "cancelled") {
+        return false
+      }
+
+      if (!q) return true
+      return (
+        item.package.name.toLowerCase().includes(q) ||
+        item.package.category.toLowerCase().includes(q) ||
+        item.eventLocation.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q)
+      )
+    })
+  }, [bookings, search, tab])
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <section className="relative isolate overflow-hidden rounded-[24px] bg-[var(--feastora-night)] px-6 py-7 text-white shadow-[0_20px_60px_rgba(16,24,39,0.12)] sm:px-8 sm:py-9">
-        <div
+    <div className="space-y-6 sm:space-y-7">
+      <motion.section
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : 0.42,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="relative isolate overflow-hidden rounded-[26px] bg-[linear-gradient(115deg,#101827_0%,#17263a_58%,#1e334a_100%)] px-6 py-7 text-white shadow-[0_22px_55px_rgba(16,24,39,0.16)] sm:px-9 sm:py-8"
+      >
+        <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 -z-10 size-80 rounded-full bg-[radial-gradient(circle,rgba(255,107,87,0.2),transparent_68%)]"
+          className="pointer-events-none absolute -top-28 -right-20 -z-10 size-96 rounded-full bg-[radial-gradient(circle,rgba(255,107,87,0.25),transparent_68%)]"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { x: [0, 12, 0], y: [0, -8, 0] }
+          }
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         />
-        <p className="text-[10px] font-bold tracking-[0.18em] text-[var(--feastora-accent-bright)] uppercase">
-          CUSTOMER DASHBOARD
-        </p>
-        <div className="mt-2 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
-              My bookings
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 size-80 rounded-full bg-[radial-gradient(circle,rgba(59,203,181,0.18),transparent_68%)]"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { x: [0, -10, 0], y: [0, 8, 0] }
+          }
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-white/80 backdrop-blur-sm">
+              <CalendarDays
+                className="size-3.5 text-[var(--feastora-accent-bright)]"
+                aria-hidden="true"
+              />
+              Customer space · Track &amp; pay securely
+            </div>
+            <h1 className="mt-4 font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-[38px]">
+              My{" "}
+              <span className="text-[var(--feastora-accent-bright)] italic">
+                bookings
+              </span>
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
-              Follow each event from request to completion. Payment becomes
-              available once the event is complete.
+              Follow every celebration from request to serving, and settle
+              completed events via Stripe, SSLCommerz, or verified manual
+              payment.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadBookings()}
-            disabled={isLoading}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm font-medium text-white transition hover:bg-white/10 disabled:opacity-50 sm:self-auto"
-          >
-            <RefreshCw
-              className={`size-4 ${isLoading ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            Refresh
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void loadBookings(false)}
+              disabled={isLoading || isRefreshing}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-4 text-xs font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.12] disabled:opacity-60"
+            >
+              <RefreshCw
+                className={cn(
+                  "size-3.5",
+                  (isLoading || isRefreshing) && "animate-spin"
+                )}
+                aria-hidden="true"
+              />
+              {isRefreshing ? "Updating..." : "Refresh"}
+            </button>
+            <Link
+              href="/packages"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--feastora-accent)] px-5 text-xs font-bold text-[var(--feastora-night)] shadow-[0_8px_22px_rgba(255,107,87,0.3)] transition hover:bg-[var(--feastora-accent-hover)]"
+            >
+              Explore packages
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      </section>
+      </motion.section>
 
       {error && (
         <div
           role="alert"
-          className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-2xl border border-[#f3c9c2] bg-[#fff5f2] p-5 text-sm text-[#b43e2d] sm:flex-row sm:items-center sm:justify-between"
         >
-          <span>{error}</span>
+          <span className="flex items-center gap-2.5 font-medium">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            {error}
+          </span>
           <button
             type="button"
-            onClick={() => void loadBookings()}
-            className="font-semibold underline underline-offset-4"
+            onClick={() => void loadBookings(true)}
+            className="font-bold underline underline-offset-4"
           >
             Try again
           </button>
         </div>
       )}
+
       {paymentNotice && (
-        <p
+        <div
           role="status"
-          className="rounded-xl border border-[var(--feastora-border)] bg-white px-4 py-3 text-sm text-[var(--feastora-ink-soft)]"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-[#bcebe2] bg-[#eefbf8] px-4 py-3 text-xs font-semibold text-[#0f6457]"
         >
-          {paymentNotice}
-        </p>
+          <span className="flex items-center gap-2">
+            <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
+            {paymentNotice}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPaymentNotice(null)}
+            aria-label="Dismiss notice"
+            className="rounded-full p-1 hover:bg-white/60"
+          >
+            <X className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       {isLoading ? (
-        <div
-          role="status"
-          className="flex min-h-48 items-center justify-center gap-2 text-sm text-[var(--feastora-muted)]"
-        >
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-          Loading your bookings...
-        </div>
+        <BookingsSkeleton />
       ) : error ? null : bookings.length ? (
-        <div className="space-y-5">
-          {bookings.map((booking) => (
-            <BookingCard
-              key={booking.id}
-              booking={booking}
-              isWorking={workingBookingId === booking.id}
-              onPayment={handlePayment}
-              onVerifyPayment={handleVerifyPayment}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#17263a_0%,#101827_100%)] p-5 text-white shadow-[0_14px_34px_rgba(16,24,39,0.2)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-12 -right-12 size-36 rounded-full bg-[radial-gradient(circle,rgba(59,203,181,0.26),transparent_68%)]"
+              />
+              <div className="relative flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-white/70">
+                    Total bookings
+                  </p>
+                  <p className="mt-3 font-serif text-3xl leading-none font-semibold tabular-nums">
+                    {stats.total}
+                  </p>
+                </div>
+                <span className="flex size-10 items-center justify-center rounded-xl bg-white/10 text-[#7ef0dd]">
+                  <CalendarDays className="size-5" aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-[20px] border border-[var(--feastora-border)] bg-white p-5 shadow-[0_8px_24px_rgba(16,24,39,0.035)]">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-[var(--feastora-muted)]">
+                    Upcoming
+                  </p>
+                  <p className="mt-3 font-serif text-3xl leading-none font-semibold text-[var(--feastora-ink)] tabular-nums">
+                    {stats.active}
+                  </p>
+                </div>
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[#edf2fd] text-[#2f52a3]">
+                  <CalendarClock className="size-5" aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-[20px] border border-[var(--feastora-border)] bg-white p-5 shadow-[0_8px_24px_rgba(16,24,39,0.035)]">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-[var(--feastora-muted)]">
+                    Completed
+                  </p>
+                  <p className="mt-3 font-serif text-3xl leading-none font-semibold text-[var(--feastora-ink)] tabular-nums">
+                    {stats.completed}
+                  </p>
+                </div>
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[var(--feastora-mint-tint)] text-[#0f6457]">
+                  <BadgeCheck className="size-5" aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-[20px] border border-[var(--feastora-border)] bg-white p-5 shadow-[0_8px_24px_rgba(16,24,39,0.035)]">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-[var(--feastora-muted)]">
+                    Payment due
+                  </p>
+                  <p className="mt-3 font-serif text-3xl leading-none font-semibold text-[var(--feastora-ink)] tabular-nums">
+                    {stats.due}
+                  </p>
+                </div>
+                <span className="flex size-10 items-center justify-center rounded-xl bg-[#fff0ed] text-[#b43e2d]">
+                  <Wallet className="size-5" aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-[22px] border border-[var(--feastora-border)] bg-white p-4 shadow-[0_8px_24px_rgba(16,24,39,0.035)] xl:flex-row xl:items-center xl:justify-between">
+            <div className="relative w-full xl:max-w-sm">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--feastora-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search package, venue, or booking ID..."
+                aria-label="Search bookings"
+                className="h-10 w-full rounded-full border border-[var(--feastora-border)] bg-[var(--feastora-paper)] pr-9 pl-10 text-sm text-[var(--feastora-ink)] outline-none transition placeholder:text-[var(--feastora-muted)] focus:border-[var(--feastora-accent)] focus:bg-white"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-0.5 text-[var(--feastora-muted)]"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Filter bookings"
+              className="flex flex-wrap gap-1.5"
+            >
+              {FILTER_TABS.map((item) => {
+                const active = tab === item.value
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setTab(item.value)}
+                    className={cn(
+                      "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                      active
+                        ? "bg-[var(--feastora-night)] text-white shadow-sm"
+                        : "border border-[var(--feastora-border)] bg-[var(--feastora-paper)] text-[var(--feastora-muted)] hover:text-[var(--feastora-ink)]"
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {filteredBookings.length ? (
+            <div className="space-y-5">
+              {filteredBookings.map((booking, index) => (
+                <BookingCard
+                  key={booking.id}
+                  index={index}
+                  booking={booking}
+                  isWorking={workingBookingId === booking.id}
+                  onOnlinePayment={handleOnlinePayment}
+                  onOpenManualModal={() => setManualModalBooking(booking)}
+                  onVerifyPayment={handleVerifyPayment}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-dashed border-[var(--feastora-border)] bg-white px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-[var(--feastora-ink)]">
+                No bookings match your current filter
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("all")
+                  setSearch("")
+                }}
+                className="mt-3 rounded-full bg-[var(--feastora-night)] px-4 py-1.5 text-xs font-semibold text-white"
+              >
+                Show all bookings
+              </button>
+            </div>
+          )}
+        </>
       ) : (
-        <div className="rounded-3xl border border-dashed border-[var(--feastora-border)] bg-white px-6 py-14 text-center">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[var(--feastora-accent-tint)] text-[var(--feastora-accent-deep)]">
-            <CalendarDays className="size-6" aria-hidden="true" />
+        <div className="rounded-[26px] border border-dashed border-[var(--feastora-border)] bg-white px-6 py-16 text-center">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[var(--feastora-accent-tint)] text-[var(--feastora-accent-deep)]">
+            <CalendarDays className="size-7" aria-hidden="true" />
           </span>
-          <h2 className="mt-4 font-serif text-2xl font-semibold text-[var(--feastora-ink)]">
+          <h2 className="mt-5 font-serif text-2xl font-semibold text-[var(--feastora-ink)]">
             No bookings yet
           </h2>
           <p className="mt-2 text-sm text-[var(--feastora-muted)]">
-            Choose a package to start planning your event.
+            Choose a catering package to start planning your next gathering.
           </p>
           <Link
             href="/packages"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--feastora-accent)] px-5 py-3 text-sm font-semibold text-[var(--feastora-night)]"
+            className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--feastora-accent)] px-6 text-sm font-bold text-[var(--feastora-night)] shadow-[0_10px_24px_rgba(255,107,87,0.28)]"
           >
             Explore packages
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       )}
+
+      <ManualPaymentModal
+        booking={manualModalBooking}
+        onOpenChange={(open) => {
+          if (!open) setManualModalBooking(null)
+        }}
+        onSubmit={handleManualSubmit}
+      />
     </div>
   )
 }
 
 function BookingCard({
   booking,
+  index,
   isWorking,
-  onPayment,
+  onOnlinePayment,
+  onOpenManualModal,
   onVerifyPayment,
 }: {
   booking: CateringBooking
+  index: number
   isWorking: boolean
-  onPayment: (bookingId: string, method: BookingPaymentMethod) => void
+  onOnlinePayment: (bookingId: string, method: "stripe" | "sslcommerz") => void
+  onOpenManualModal: () => void
   onVerifyPayment: (bookingId: string) => void
 }) {
+  const prefersReducedMotion = useReducedMotion()
   const currentStep = progressStatuses.indexOf(booking.status)
   const isCancelled = booking.status === "cancelled"
-  const amount = new Intl.NumberFormat("en-BD", {
-    style: "currency",
-    currency: "BDT",
-  }).format(booking.totalAmountInPaisa / 100)
+  const statusMeta =
+    BOOKING_STATUS_META[booking.status] ?? BOOKING_STATUS_META.requested
+  const amountBdt = Math.round(booking.totalAmountInPaisa / 100)
+  const progressPct =
+    currentStep >= 0
+      ? Math.round((currentStep / (progressStatuses.length - 1)) * 100)
+      : 0
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-[var(--feastora-border)] bg-white shadow-[0_12px_36px_rgba(16,24,39,0.05)]">
-      <div className="flex flex-col gap-5 border-b border-[var(--feastora-border)] p-5 sm:flex-row sm:items-start sm:justify-between sm:p-7">
+    <motion.article
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: prefersReducedMotion ? 0 : 0.36,
+        delay: prefersReducedMotion ? 0 : index * 0.04,
+      }}
+      className="overflow-hidden rounded-[24px] border border-[var(--feastora-border)] bg-white shadow-[0_12px_36px_rgba(16,24,39,0.045)] transition-shadow hover:shadow-[0_18px_44px_rgba(16,24,39,0.08)]"
+    >
+      <div className="flex flex-col gap-4 border-b border-[var(--feastora-border)] p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-[var(--feastora-accent-tint)] px-3 py-1 text-[10px] font-bold tracking-wide text-[var(--feastora-accent-deep)] uppercase">
               {booking.package.category}
             </span>
             <span
-              className={`rounded-full px-3 py-1 text-[10px] font-semibold ${
-                isCancelled
-                  ? "bg-red-50 text-red-700"
-                  : booking.status === "completed"
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-sky-50 text-sky-700"
-              }`}
+              className={cn(
+                "rounded-full px-3 py-1 text-[10px] font-bold",
+                statusMeta.pillClass
+              )}
             >
               {statusLabels[booking.status]}
             </span>
+            <span className="font-mono text-[10px] font-semibold text-[var(--feastora-muted)]">
+              #{booking.id.slice(-8).toUpperCase()}
+            </span>
           </div>
-          <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-[var(--feastora-ink)] sm:text-3xl">
+          <h2 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-[var(--feastora-ink)]">
             {booking.package.name}
           </h2>
-          <p className="mt-1 text-xs text-[var(--feastora-muted)]">
-            Booking #{booking.id.slice(-8).toUpperCase()}
-          </p>
         </div>
-        <div className="rounded-2xl bg-[#fffaf0] px-4 py-3 sm:min-w-44 sm:text-right">
+
+        <div className="rounded-2xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)] px-4 py-3 sm:min-w-44 sm:text-right">
           <p className="text-[10px] font-bold tracking-[0.12em] text-[var(--feastora-muted)] uppercase">
-            Estimated total
+            Total estimate
           </p>
-          <p className="mt-1 text-xl font-semibold text-[var(--feastora-ink)]">
-            {amount}
+          <p className="mt-1 font-serif text-2xl leading-none font-semibold text-[var(--feastora-ink)] tabular-nums">
+            {formatBdt(amountBdt)}
           </p>
         </div>
       </div>
 
-      <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div>
-          <div className="grid gap-3 text-sm text-[var(--feastora-ink-soft)] sm:grid-cols-3">
-            <p className="flex items-center gap-2">
+      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="space-y-5">
+          <div className="grid gap-3 text-xs font-medium text-[var(--feastora-ink-soft)] sm:grid-cols-3">
+            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--feastora-border)]/80 bg-[var(--feastora-paper)]/65 p-3">
               <CalendarDays
                 className="size-4 shrink-0 text-[var(--feastora-accent-deep)]"
                 aria-hidden="true"
               />
-              {formatDate(booking.eventDate)}
-            </p>
-            <p className="flex items-center gap-2">
+              <span className="truncate">{formatDate(booking.eventDate)}</span>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--feastora-border)]/80 bg-[var(--feastora-paper)]/65 p-3">
               <UsersRound
                 className="size-4 shrink-0 text-[var(--feastora-accent-deep)]"
                 aria-hidden="true"
               />
-              {booking.guestCount} guests
-            </p>
-            <p className="flex items-center gap-2">
+              <span>{booking.guestCount} guests</span>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-xl border border-[var(--feastora-border)]/80 bg-[var(--feastora-paper)]/65 p-3">
               <MapPin
                 className="size-4 shrink-0 text-[var(--feastora-accent-deep)]"
                 aria-hidden="true"
               />
               <span className="truncate">{booking.eventLocation}</span>
-            </p>
+            </div>
           </div>
 
           {isCancelled ? (
-            <p className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-              This booking was cancelled. Contact the caterer if you need more
-              information.
-            </p>
+            <div className="rounded-2xl border border-[#fecaca] bg-[#fef2f2] p-4 text-xs leading-5 text-[#991b1b]">
+              This booking was cancelled. Reach out to the caterer if you have
+              any questions.
+            </div>
           ) : (
-            <ol
-              aria-label="Event progress"
-              className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-5"
-            >
-              {progressStatuses.map((status, index) => {
-                const isComplete = index < currentStep
-                const isCurrent = index === currentStep
-
-                return (
-                  <li
-                    key={status}
-                    className={`rounded-xl border p-3 ${
-                      isCurrent
-                        ? "border-[var(--feastora-accent)] bg-[var(--feastora-accent-tint)]"
-                        : isComplete
-                          ? "border-emerald-200 bg-emerald-50"
-                          : "border-[var(--feastora-border)] bg-[var(--feastora-paper)]"
-                    }`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      {isComplete ? (
-                        <Check
-                          className="size-3.5 text-emerald-700"
-                          aria-hidden="true"
-                        />
+            <div className="rounded-2xl border border-[var(--feastora-border)]/80 bg-[var(--feastora-paper)]/50 p-4">
+              <div className="mb-3 flex items-center justify-between text-[11px]">
+                <span className="font-bold tracking-wide text-[var(--feastora-ink-soft)] uppercase">
+                  Event progress
+                </span>
+                <span className="font-bold text-[var(--feastora-accent-deep)] tabular-nums">
+                  {progressPct}%
+                </span>
+              </div>
+              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--feastora-border)]">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progressPct}%` }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.7 }}
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--feastora-accent)] to-[var(--feastora-mint)]"
+                />
+              </div>
+              <ol
+                aria-label="Event progress steps"
+                className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5"
+              >
+                {progressStatuses.map((status, stepIndex) => {
+                  const isDone = stepIndex < currentStep
+                  const isCurrent = stepIndex === currentStep
+                  return (
+                    <li
+                      key={status}
+                      className={cn(
+                        "flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[10px] font-semibold",
+                        isCurrent
+                          ? "bg-[var(--feastora-night)] text-white"
+                          : isDone
+                            ? "bg-[#e4f7f3] text-[#0f6457]"
+                            : "bg-white text-[var(--feastora-muted)]"
+                      )}
+                    >
+                      {isDone ? (
+                        <Check className="size-3 shrink-0" aria-hidden="true" />
                       ) : (
                         <span
-                          className={`size-2 rounded-full ${
+                          className={cn(
+                            "size-1.5 shrink-0 rounded-full",
                             isCurrent
-                              ? "bg-[var(--feastora-accent-deep)]"
-                              : "bg-[#cbd5df]"
-                          }`}
+                              ? "bg-[var(--feastora-accent)]"
+                              : "bg-[#cbd5e1]"
+                          )}
                         />
                       )}
-                      <span className="text-[10px] font-semibold text-[var(--feastora-ink-soft)]">
-                        {statusLabels[status]}
-                      </span>
-                    </span>
-                  </li>
-                )
-              })}
-            </ol>
+                      <span className="truncate">{statusLabels[status]}</span>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
           )}
 
           {booking.notes && (
-            <p className="mt-5 rounded-xl bg-[var(--feastora-paper)] p-4 text-sm leading-6 text-[var(--feastora-muted)]">
-              <span className="font-semibold text-[var(--feastora-ink-soft)]">
+            <div className="rounded-xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)]/60 p-3.5 text-xs leading-5 text-[var(--feastora-muted)]">
+              <span className="font-bold text-[var(--feastora-ink-soft)]">
                 Your note:{" "}
               </span>
               {booking.notes}
-            </p>
+            </div>
           )}
         </div>
 
         <PaymentPanel
           booking={booking}
           isWorking={isWorking}
-          onPayment={onPayment}
+          onOnlinePayment={onOnlinePayment}
+          onOpenManualModal={onOpenManualModal}
           onVerifyPayment={onVerifyPayment}
         />
       </div>
-    </article>
+    </motion.article>
   )
 }
 
 function PaymentPanel({
   booking,
   isWorking,
-  onPayment,
+  onOnlinePayment,
+  onOpenManualModal,
   onVerifyPayment,
 }: {
   booking: CateringBooking
   isWorking: boolean
-  onPayment: (bookingId: string, method: BookingPaymentMethod) => void
+  onOnlinePayment: (bookingId: string, method: "stripe" | "sslcommerz") => void
+  onOpenManualModal: () => void
   onVerifyPayment: (bookingId: string) => void
 }) {
-  const { status, method } = booking.payment
+  const { status, method, manualDetails } = booking.payment
 
   return (
-    <aside className="h-fit rounded-2xl border border-[#eee5d7] bg-[#fffaf0] p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-[var(--feastora-ink)]">
-        <CircleDollarSign
-          className="size-4 text-[var(--feastora-accent-deep)]"
-          aria-hidden="true"
-        />
-        Payment
-      </p>
-      {status === "paid" ? (
-        <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700">
-          <Check className="size-4" aria-hidden="true" />
-          Paid{method ? ` via ${paymentMethodLabel[method]}` : ""}
+    <aside className="h-fit rounded-2xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)]/75 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-semibold text-[var(--feastora-ink)]">
+          <CircleDollarSign
+            className="size-4 text-[var(--feastora-accent-deep)]"
+            aria-hidden="true"
+          />
+          Payment center
         </p>
+        {status === "paid" && (
+          <span className="rounded-full bg-[#e4f7f3] px-2.5 py-0.5 text-[10px] font-bold text-[#0f6457]">
+            Paid
+          </span>
+        )}
+      </div>
+
+      {status === "paid" ? (
+        <div className="mt-3 space-y-2 rounded-xl border border-[#bcebe2] bg-[#eefbf8] p-3.5 text-xs text-[#0f6457]">
+          <p className="flex items-center gap-2 font-bold">
+            <BadgeCheck className="size-4 shrink-0" aria-hidden="true" />
+            Paid via {method ? paymentMethodLabel[method] : "verified method"}
+          </p>
+          {booking.payment.paidAt && (
+            <p className="text-[11px] opacity-80">
+              Confirmed {formatShortDate(booking.payment.paidAt)}
+            </p>
+          )}
+          {manualDetails?.transactionId && (
+            <p className="font-mono text-[11px]">
+              Ref: {manualDetails.transactionId}
+            </p>
+          )}
+        </div>
       ) : status === "not_due" ? (
-        <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-[var(--feastora-muted)]">
-          <Clock3 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          Payment is not due until the event is complete.
+        <p className="mt-3 flex items-start gap-2 rounded-xl bg-white p-3.5 text-xs leading-5 text-[var(--feastora-muted)]">
+          <Clock3 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          Payment unlocks automatically once the caterer marks this event
+          complete.
         </p>
       ) : status === "manual_pending" ? (
-        <p className="mt-3 text-xs leading-5 text-[var(--feastora-muted)]">
-          Manual payment request sent. The caterer will confirm it after
-          receiving payment.
-        </p>
+        <div className="mt-3 space-y-2.5 rounded-xl border border-[#f5d5a6] bg-[#fff9ef] p-3.5 text-xs text-[#6e460d]">
+          <p className="flex items-center gap-1.5 font-bold">
+            <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
+            Awaiting caterer verification
+          </p>
+          {manualDetails && (
+            <dl className="space-y-1 border-t border-[#f0dfc2] pt-2 text-[11px]">
+              <div className="flex justify-between gap-2">
+                <dt className="opacity-75">Channel</dt>
+                <dd className="font-semibold">
+                  {MANUAL_CHANNEL_LABELS[manualDetails.channel] ??
+                    manualDetails.channel}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="opacity-75">Sender</dt>
+                <dd className="truncate font-semibold">
+                  {manualDetails.senderName}
+                </dd>
+              </div>
+              {manualDetails.senderNumber && (
+                <div className="flex justify-between gap-2">
+                  <dt className="opacity-75">Number</dt>
+                  <dd className="font-mono font-semibold">
+                    {manualDetails.senderNumber}
+                  </dd>
+                </div>
+              )}
+              {manualDetails.transactionId && (
+                <div className="flex justify-between gap-2">
+                  <dt className="opacity-75">TrxID</dt>
+                  <dd className="truncate font-mono font-semibold">
+                    {manualDetails.transactionId}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </div>
       ) : status === "checkout_pending" ? (
-        <div className="mt-3">
-          <p className="text-xs leading-5 text-[var(--feastora-muted)]">
-            Complete checkout with{" "}
-            {method ? paymentMethodLabel[method] : "your provider"}.
+        <div className="mt-3 space-y-3 rounded-xl border border-[#c7daf9] bg-[#edf2fd] p-3.5">
+          <p className="text-xs leading-5 text-[#2f52a3]">
+            Complete your checkout with{" "}
+            <strong>
+              {method ? paymentMethodLabel[method] : "your provider"}
+            </strong>
+            .
           </p>
           {booking.payment.checkoutUrl && (
             <a
               href={booking.payment.checkoutUrl}
-              className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--feastora-night)] px-4 text-xs font-semibold text-white"
+              className="inline-flex h-10 w-full items-center justify-center rounded-full bg-[var(--feastora-night)] px-4 text-xs font-bold text-white transition hover:bg-[var(--feastora-deep)]"
             >
               Continue checkout
             </a>
@@ -515,52 +941,74 @@ function PaymentPanel({
                 ? onVerifyPayment(booking.id)
                 : window.location.reload()
             }
-            className="mt-3 block text-xs font-semibold text-[var(--feastora-accent-deep)] underline underline-offset-4 disabled:opacity-50"
+            className="block w-full text-center text-xs font-bold text-[#2f52a3] underline underline-offset-4 disabled:opacity-50"
           >
             Refresh payment status
           </button>
         </div>
       ) : booking.status === "completed" ? (
-        <div className="mt-4 space-y-2">
-          {(["stripe", "sslcommerz", "manual"] as const).map(
-            (paymentMethod) => (
-              <button
-                key={paymentMethod}
-                type="button"
-                disabled={isWorking}
-                onClick={() => onPayment(booking.id, paymentMethod)}
-                className={`flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                  paymentMethod === "stripe"
-                    ? "bg-[var(--feastora-night)] text-white hover:bg-[var(--feastora-deep)]"
-                    : "border border-[var(--feastora-border)] bg-white text-[var(--feastora-ink)] hover:border-[var(--feastora-accent)]"
-                }`}
-              >
-                {isWorking && (
-                  <LoaderCircle
-                    className="size-3.5 animate-spin"
-                    aria-hidden="true"
-                  />
-                )}
-                {paymentMethod === "manual"
-                  ? "Request manual payment"
-                  : `Pay with ${paymentMethodLabel[paymentMethod]}`}
-              </button>
-            )
-          )}
+        <div className="mt-3.5 space-y-2.5">
+          <p className="text-[11px] font-medium text-[var(--feastora-muted)]">
+            Choose a secure payment method to settle this event:
+          </p>
+          <button
+            type="button"
+            disabled={isWorking}
+            onClick={() => onOnlinePayment(booking.id, "stripe")}
+            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl bg-[linear-gradient(120deg,#17263a_0%,#101827_100%)] px-4 text-xs font-bold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50"
+          >
+            <span className="flex items-center gap-2">
+              {isWorking ? (
+                <LoaderCircle
+                  className="size-3.5 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <CreditCard className="size-4 text-[#7ef0dd]" aria-hidden="true" />
+              )}
+              Pay with Stripe
+            </span>
+            <span className="text-[10px] font-medium text-white/60">Card</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isWorking}
+            onClick={() => onOnlinePayment(booking.id, "sslcommerz")}
+            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-xs font-bold text-[var(--feastora-ink)] transition hover:border-[#3bcbb5] hover:bg-[#f2fbf9] disabled:opacity-50"
+          >
+            <span className="flex items-center gap-2">
+              <Globe className="size-4 text-[#1ca992]" aria-hidden="true" />
+              Pay with SSLCommerz
+            </span>
+            <span className="text-[10px] font-medium text-[var(--feastora-muted)]">
+              BDT
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isWorking}
+            onClick={onOpenManualModal}
+            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#f3c9c2] bg-[#fff5f2] px-4 text-xs font-bold text-[#b43e2d] transition hover:border-[var(--feastora-accent)] hover:bg-[#ffebe6] disabled:opacity-50"
+          >
+            <span className="flex items-center gap-2">
+              <Wallet className="size-4" aria-hidden="true" />
+              Manual payment
+            </span>
+            <span className="text-[10px] font-medium opacity-80">
+              Submit info
+            </span>
+          </button>
         </div>
       ) : (
-        <p className="mt-3 text-xs leading-5 text-[var(--feastora-muted)]">
-          Payment options will appear when the caterer marks the event complete.
+        <p className="mt-3 rounded-xl bg-white p-3.5 text-xs leading-5 text-[var(--feastora-muted)]">
+          Payment options will unlock when your caterer marks the event
+          complete.
         </p>
       )}
     </aside>
   )
-}
-
-const paymentMethodLabel: Record<BookingPaymentMethod, string> = {
-  stripe: "Stripe",
-  sslcommerz: "SSLCommerz",
-  manual: "manual payment",
 }
 
 function formatDate(dateString: string) {
