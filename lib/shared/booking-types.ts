@@ -12,6 +12,22 @@ export type BookingPaymentMethod = "stripe" | "sslcommerz" | "manual"
 export type BookingPaymentStatus =
   "not_due" | "due" | "checkout_pending" | "manual_pending" | "paid"
 
+export type ManualPaymentChannel =
+  | "bkash"
+  | "nagad"
+  | "rocket"
+  | "bank"
+  | "cash"
+
+export type ManualPaymentDetails = {
+  channel: ManualPaymentChannel
+  senderName: string
+  senderNumber?: string
+  transactionId?: string
+  paidDate?: string
+  note?: string
+}
+
 export type CateringBooking = {
   id: string
   packageId: string
@@ -43,6 +59,8 @@ export type CateringBooking = {
     status: BookingPaymentStatus
     method: BookingPaymentMethod | null
     checkoutUrl?: string | null
+    providerReference?: string | null
+    manualDetails?: ManualPaymentDetails
     requestedAt?: string
     paidAt?: string
   }

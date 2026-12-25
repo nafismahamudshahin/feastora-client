@@ -1,6 +1,7 @@
 import type {
   BookingPaymentMethod,
   CateringBooking,
+  ManualPaymentDetails,
 } from "@/lib/shared/booking-types"
 
 type BookingResponse = {
@@ -68,7 +69,8 @@ export async function createCustomerBooking(input: {
 
 export async function requestCustomerBookingPayment(
   bookingId: string,
-  method: BookingPaymentMethod
+  method: BookingPaymentMethod,
+  manualDetails?: ManualPaymentDetails
 ) {
   const result = await requestCustomerBookings(
     `/api/customer/bookings/${encodeURIComponent(bookingId)}/payment`,
@@ -76,7 +78,10 @@ export async function requestCustomerBookingPayment(
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ method }),
+      body: JSON.stringify({
+        method,
+        ...(method === "manual" && manualDetails ? { manualDetails } : {}),
+      }),
     }
   )
 
