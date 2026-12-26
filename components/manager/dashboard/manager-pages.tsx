@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -19,14 +20,26 @@ import {
   Store,
   Trash2,
   UsersRound,
+  X,
 } from "lucide-react"
 import { motion, useReducedMotion } from "framer-motion"
 import { toast } from "sonner"
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { buttonVariants } from "@/components/shared/ui/button"
+import { getSafeProfileImageUrl } from "@/lib/shared/profile-image"
 import { cn } from "@/lib/shared/utils"
 import {
   createManagerPackage,
+  deleteManagerPackage,
+  fetchManagerCategories,
   fetchManagerPackage,
   fetchManagerPackagesWithStatus,
   updateManagerPackage,
@@ -229,6 +242,30 @@ export function ManagerPackagesPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
+  const [packageToDelete, setPackageToDelete] =
+    useState<CateringPackage | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  async function handleConfirmDelete() {
+    if (!packageToDelete) return
+    setIsDeleting(true)
+    try {
+      await deleteManagerPackage(packageToDelete.id)
+      setPackages((current) =>
+        current.filter((item) => item.id !== packageToDelete.id)
+      )
+      toast.success(`"${packageToDelete.name}" has been deleted.`)
+      setPackageToDelete(null)
+    } catch (deleteError) {
+      toast.error(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Could not delete this package"
+      )
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -364,26 +401,104 @@ export function ManagerPackagesPage() {
                     {managerPackage.menuItems.length} menu items
                   </span>
                 </div>
-                <Link
-                  href={`/dashboard/manager/packages/${managerPackage.id}/edit`}
-                  className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--feastora-border)] bg-white px-3 text-xs font-semibold text-[var(--feastora-ink-soft)] transition-colors hover:border-[var(--feastora-accent)] hover:text-[var(--feastora-ink)]"
-                >
-                  <Pencil className="size-3.5" aria-hidden="true" />
-                  Edit package
-                </Link>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/dashboard/manager/packages/${managerPackage.id}/edit`}
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--feastora-border)] bg-white px-3 text-xs font-semibold text-[var(--feastora-ink-soft)] transition-colors hover:border-[var(--feastora-accent)] hover:text-[var(--feastora-ink)]"
+                  >
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                    Edit package
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setPackageToDelete(managerPackage)}
+                    aria-label={`Delete ${managerPackage.name}`}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--feastora-border)] bg-white px-3 text-xs font-semibold text-[var(--feastora-muted)] transition-colors hover:border-[#fecaca] hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                    Delete
+                  </button>
+                </div>
               </article>
             ))}
           </div>
         )}
       </ManagerPanel>
+
+      <Dialog
+        open={Boolean(packageToDelete)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) setPackageToDelete(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {packageToDelete && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-[#fef2f2] text-[#dc2626]">
+                    <AlertTriangle className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <DialogTitle className="font-serif text-xl font-semibold">
+                      Delete package?
+                    </DialogTitle>
+                    <DialogDescription className="text-xs">
+                      Packages linked to existing bookings cannot be deleted.
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+              <p className="rounded-xl border border-[var(--feastora-border)] bg-white p-3.5 text-xs leading-5 text-[var(--feastora-ink-soft)]">
+                Are you sure you want to delete{" "}
+                <strong className="text-[var(--feastora-ink)]">
+                  {packageToDelete.name}
+                </strong>
+                ? This removes it permanently from your catalog.
+              </p>
+              <DialogFooter>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setPackageToDelete(null)}
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--feastora-border)] bg-white px-5 text-xs font-semibold text-[var(--feastora-ink-soft)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => void handleConfirmDelete()}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#dc2626] px-5 text-xs font-bold text-white transition hover:bg-[#b91c1c] disabled:opacity-60"
+                >
+                  {isDeleting && (
+                    <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                  )}
+                  Delete package
+                </button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
+
+const DEFAULT_PACKAGE_CATEGORIES = [
+  "Wedding Catering",
+  "Corporate Catering",
+  "Birthday Catering",
+  "Outdoor Catering",
+  "Family Gathering",
+  "Other",
+]
 
 const emptyMenuItem: MenuItem = {
   name: "",
   category: "Main course",
   description: "",
+  imageUrl: "",
 }
 
 export function ManagerCreatePackagePage() {
@@ -400,11 +515,30 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([])
   const [draftItem, setDraftItem] = useState<MenuItem>(emptyMenuItem)
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
+  const [galleryUrls, setGalleryUrls] = useState<string[]>([])
+  const [galleryDraft, setGalleryDraft] = useState("")
+  const [categories, setCategories] = useState<string[]>(
+    DEFAULT_PACKAGE_CATEGORIES
+  )
   const [isSaving, setIsSaving] = useState(false)
   const [existingPackage, setExistingPackage] =
     useState<CateringPackage | null>(null)
   const [isLoadingPackage, setIsLoadingPackage] = useState(isEditing)
   const [loadError, setLoadError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    fetchManagerCategories()
+      .then((list) => {
+        if (active && list.length > 0) setCategories(list)
+      })
+      .catch(() => {
+        // Keep default fallback categories silently if endpoint is temporarily unavailable.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     const currentPackageId = packageId ?? ""
@@ -421,6 +555,7 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
         if (!cancelled) {
           setExistingPackage(result)
           setMenuItems(result.menuItems)
+          setGalleryUrls(Array.isArray(result.imageUrls) ? result.imageUrls : [])
         }
       } catch (error) {
         if (!cancelled) {
@@ -475,13 +610,40 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
     )
   }
 
+  function handleAddGalleryUrl() {
+    const trimmed = galleryDraft.trim()
+    if (!trimmed) return
+    const safe = getSafeProfileImageUrl(trimmed)
+    if (!safe) {
+      toast.error("Enter a valid HTTP or HTTPS gallery image URL")
+      return
+    }
+    if (galleryUrls.includes(safe)) {
+      toast.error("That gallery image URL is already added")
+      return
+    }
+    if (galleryUrls.length >= 8) {
+      toast.error("You can add up to 8 gallery images")
+      return
+    }
+    setGalleryUrls((current) => [...current, safe])
+    setGalleryDraft("")
+  }
+
   function handleItemSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const item = {
+    const trimmedImage = (draftItem.imageUrl ?? "").trim()
+    if (trimmedImage && !getSafeProfileImageUrl(trimmedImage)) {
+      toast.error("Enter a valid HTTP or HTTPS image URL for this dish")
+      return
+    }
+
+    const item: MenuItem = {
       name: draftItem.name.trim(),
       category: draftItem.category,
       description: draftItem.description.trim(),
+      ...(trimmedImage ? { imageUrl: trimmedImage } : {}),
     }
 
     if (!item.name) {
@@ -516,6 +678,7 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
       pricePerPerson: Number(formData.get("pricePerPerson")),
       minimumGuests: Number(formData.get("minimumGuests")),
       ...(imageUrl ? { imageUrl } : {}),
+      ...(galleryUrls.length ? { imageUrls: galleryUrls } : {}),
       menuItems,
     }
 
@@ -626,11 +789,18 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
                 <option value="" disabled>
                   Choose a category
                 </option>
-                <option>Wedding Catering</option>
-                <option>Corporate Catering</option>
-                <option>Birthday Catering</option>
-                <option>Family Gathering</option>
-                <option>Other</option>
+                {(existingPackage?.category &&
+                !categories.some(
+                  (c) =>
+                    c.toLowerCase() === existingPackage.category.toLowerCase()
+                )
+                  ? [existingPackage.category, ...categories]
+                  : categories
+                ).map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -711,6 +881,73 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
                 </div>
               </div>
             </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="gallery-image-url"
+                  className="text-xs font-medium text-[var(--feastora-ink-soft)]"
+                >
+                  Gallery images (optional, up to 8)
+                </label>
+                <span className="text-[10px] text-[var(--feastora-muted)] tabular-nums">
+                  {galleryUrls.length}/8
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  id="gallery-image-url"
+                  type="url"
+                  value={galleryDraft}
+                  onChange={(event) => setGalleryDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault()
+                      handleAddGalleryUrl()
+                    }
+                  }}
+                  placeholder="https://example.com/gallery-photo.jpg"
+                  className={fieldClassName}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddGalleryUrl}
+                  className="inline-flex h-10 shrink-0 items-center gap-1 rounded-lg bg-[var(--feastora-night)] px-3 text-xs font-semibold text-white transition hover:bg-[var(--feastora-deep)]"
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  Add
+                </button>
+              </div>
+              {galleryUrls.length > 0 && (
+                <div className="grid grid-cols-4 gap-2 pt-1">
+                  {galleryUrls.map((url) => (
+                    <div
+                      key={url}
+                      className="group relative h-16 overflow-hidden rounded-lg border border-[var(--feastora-border)] bg-[var(--feastora-paper-soft)]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={url}
+                        alt=""
+                        className="size-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setGalleryUrls((current) =>
+                            current.filter((item) => item !== url)
+                          )
+                        }
+                        aria-label="Remove gallery image"
+                        className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white hover:bg-[#dc2626]"
+                      >
+                        <X className="size-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </form>
         </ManagerPanel>
 
@@ -731,14 +968,27 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
               </div>
             ) : (
               <ul className="space-y-2" aria-label="Package menu items">
-                {menuItems.map((item, index) => (
+                {menuItems.map((item, index) => {
+                  const dishThumb = getSafeProfileImageUrl(item.imageUrl)
+                  return (
                   <li
                     key={`${item.name}-${index}`}
                     className="flex items-start gap-3 rounded-xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)] p-3"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--feastora-accent-deep)] shadow-sm">
-                      <Check className="size-4" aria-hidden="true" />
-                    </span>
+                    {dishThumb ? (
+                      <div className="size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--feastora-border)] bg-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={dishThumb}
+                          alt={item.name}
+                          className="size-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--feastora-accent-deep)] shadow-sm">
+                        <Check className="size-4" aria-hidden="true" />
+                      </span>
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-semibold text-[var(--feastora-ink)]">
                         {item.name}
@@ -753,7 +1003,10 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
                         type="button"
                         aria-label={`Edit ${item.name}`}
                         onClick={() => {
-                          setDraftItem(item)
+                          setDraftItem({
+                            ...item,
+                            imageUrl: item.imageUrl ?? "",
+                          })
                           setEditingIndex(index)
                         }}
                         className="rounded-md p-1.5 text-[var(--feastora-muted)] transition-colors hover:bg-white hover:text-[var(--feastora-ink)]"
@@ -785,7 +1038,8 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
                       </button>
                     </span>
                   </li>
-                ))}
+                  )
+                })}
               </ul>
             )}
 
@@ -861,6 +1115,22 @@ function ManagerPackageForm({ packageId }: { packageId?: string }) {
                   }))
                 }
                 placeholder="Short description (optional)"
+                className={fieldClassName}
+              />
+              <label className="sr-only" htmlFor="menu-item-image">
+                Dish image URL
+              </label>
+              <input
+                id="menu-item-image"
+                type="url"
+                value={draftItem.imageUrl ?? ""}
+                onChange={(event) =>
+                  setDraftItem((current) => ({
+                    ...current,
+                    imageUrl: event.target.value,
+                  }))
+                }
+                placeholder="Dish image URL (optional)"
                 className={fieldClassName}
               />
               <button

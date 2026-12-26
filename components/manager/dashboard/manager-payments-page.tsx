@@ -6,11 +6,9 @@ import { motion, useReducedMotion } from "framer-motion"
 import {
   AlertCircle,
   ArrowLeft,
-  Check,
   CircleDollarSign,
   CreditCard,
   Download,
-  LoaderCircle,
   RefreshCw,
   Search,
   TrendingUp,
@@ -29,10 +27,7 @@ import {
 } from "@/components/admin/overview/format"
 import type { TransactionStatus } from "@/lib/admin/overview-api"
 import { MANUAL_CHANNEL_LABELS } from "@/components/customer/manual-payment-modal"
-import {
-  fetchManagerBookings,
-  updateManagerManualPayment,
-} from "@/lib/manager/bookings-api"
+import { fetchManagerBookings } from "@/lib/manager/bookings-api"
 import type { CateringBooking } from "@/lib/shared/booking-types"
 import { cn } from "@/lib/shared/utils"
 
@@ -91,7 +86,6 @@ export function ManagerPaymentsPageView() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<PaymentFilter>("all")
   const [search, setSearch] = useState("")
-  const [workingId, setWorkingId] = useState<string | null>(null)
 
   const loadPayments = useCallback(async (isInitial = false) => {
     if (isInitial) setIsLoading(true)
@@ -135,32 +129,6 @@ export function ManagerPaymentsPageView() {
       active = false
     }
   }, [])
-
-  async function handleManualPayment(
-    bookingId: string,
-    action: "confirm" | "reject"
-  ) {
-    setWorkingId(bookingId)
-    try {
-      const updated = await updateManagerManualPayment(bookingId, action)
-      setBookings((current) =>
-        current.map((item) => (item.id === bookingId ? updated : item))
-      )
-      toast.success(
-        action === "confirm"
-          ? "Manual payment confirmed as paid!"
-          : "Manual payment request declined."
-      )
-    } catch (requestError: unknown) {
-      toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Could not update payment"
-      )
-    } finally {
-      setWorkingId(null)
-    }
-  }
 
   const stats = useMemo(() => {
     let paidPaisa = 0
@@ -326,8 +294,9 @@ export function ManagerPaymentsPageView() {
               </span>
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
-              Track verified payouts from Stripe and SSLCommerz, approve manual
-              payment confirmations, and export your ledger.
+              Track verified payments from Stripe and SSLCommerz and export your
+              ledger. Bookings are marked Paid automatically only after
+              server-side gateway verification.
             </p>
           </div>
 
@@ -511,81 +480,54 @@ export function ManagerPaymentsPageView() {
               className="rounded-[22px] border border-[#f5d5a6] bg-[linear-gradient(120deg,#fff9ef_0%,#ffffff_100%)] p-5 shadow-[0_10px_28px_rgba(224,161,74,0.12)] sm:p-6"
             >
               <h2 className="font-serif text-lg font-semibold text-[#6e460d]">
-                Manual payments awaiting your confirmation
+                Legacy manual payment records
               </h2>
+              <p className="mt-1 text-xs text-[#8a5912]">
+                Managers cannot mark bookings as Paid manually. Customers must
+                complete verified online payment through Stripe or SSLCommerz.
+              </p>
               <div className="mt-4 space-y-3">
-                {manualQueue.map((item) => {
-                  const isBusy = workingId === item.id
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex flex-col justify-between gap-3 rounded-2xl border border-[#f0dfc2] bg-white p-4 sm:flex-row sm:items-center"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[var(--feastora-ink)]">
-                          {item.customer.name} · {item.package.name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--feastora-muted)] tabular-nums">
-                          {formatBdt(
-                            Math.round(item.totalAmountInPaisa / 100)
-                          )}{" "}
-                          · Event {formatShortDate(item.eventDate)}
-                        </p>
-                        {item.payment.manualDetails && (
-                          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-[#6e460d]">
-                            <span className="rounded-md bg-[#fdf3e3] px-1.5 py-0.5 text-[10px] font-bold">
-                              {MANUAL_CHANNEL_LABELS[
-                                item.payment.manualDetails.channel
-                              ] ?? item.payment.manualDetails.channel}
+                {manualQueue.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#f0dfc2] bg-white p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[var(--feastora-ink)]">
+                        {item.customer.name} · {item.package.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--feastora-muted)] tabular-nums">
+                        {formatBdt(
+                          Math.round(item.totalAmountInPaisa / 100)
+                        )}{" "}
+                        · Event {formatShortDate(item.eventDate)}
+                      </p>
+                      {item.payment.manualDetails && (
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-[#6e460d]">
+                          <span className="rounded-md bg-[#fdf3e3] px-1.5 py-0.5 text-[10px] font-bold">
+                            {MANUAL_CHANNEL_LABELS[
+                              item.payment.manualDetails.channel
+                            ] ?? item.payment.manualDetails.channel}
+                          </span>
+                          <span>{item.payment.manualDetails.senderName}</span>
+                          {item.payment.manualDetails.senderNumber && (
+                            <span className="font-mono">
+                              · {item.payment.manualDetails.senderNumber}
                             </span>
-                            <span>{item.payment.manualDetails.senderName}</span>
-                            {item.payment.manualDetails.senderNumber && (
-                              <span className="font-mono">
-                                · {item.payment.manualDetails.senderNumber}
-                              </span>
-                            )}
-                            {item.payment.manualDetails.transactionId && (
-                              <span className="font-mono font-bold">
-                                · TrxID: {item.payment.manualDetails.transactionId}
-                              </span>
-                            )}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            void handleManualPayment(item.id, "reject")
-                          }
-                          className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white px-3.5 text-xs font-semibold text-[var(--feastora-ink-soft)] hover:border-[#fecaca] hover:bg-[#fef2f2] hover:text-[#b91c1c] disabled:opacity-50"
-                        >
-                          <X className="size-3.5" aria-hidden="true" />
-                          Reject
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            void handleManualPayment(item.id, "confirm")
-                          }
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0f6457] px-4 text-xs font-bold text-white hover:bg-[#0c5247] disabled:opacity-60"
-                        >
-                          {isBusy ? (
-                            <LoaderCircle
-                              className="size-3.5 animate-spin"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <Check className="size-3.5" aria-hidden="true" />
                           )}
-                          Confirm paid
-                        </button>
-                      </div>
+                          {item.payment.manualDetails.transactionId && (
+                            <span className="font-mono font-bold">
+                              · TrxID: {item.payment.manualDetails.transactionId}
+                            </span>
+                          )}
+                        </p>
+                      )}
                     </div>
-                  )
-                })}
+                    <span className="shrink-0 self-start rounded-full bg-[#fdf3e3] px-3 py-1 text-[10px] font-bold text-[#8a5912] sm:self-center">
+                      Awaiting online payment
+                    </span>
+                  </div>
+                ))}
               </div>
             </motion.section>
           )}

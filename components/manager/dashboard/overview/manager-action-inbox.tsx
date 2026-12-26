@@ -21,10 +21,7 @@ import {
   formatBdt,
   formatShortDate,
 } from "@/components/admin/overview/format"
-import {
-  updateManagerBookingStatus,
-  updateManagerManualPayment,
-} from "@/lib/manager/bookings-api"
+import { updateManagerBookingStatus } from "@/lib/manager/bookings-api"
 import type {
   ManagerPendingAction,
   ManagerUpcomingEvent,
@@ -77,27 +74,9 @@ export function ManagerActionAndSchedule({
     }
   }
 
-  async function handlePaymentDecision(
-    bookingId: string,
-    action: "confirm" | "reject"
-  ) {
-    setBusyId(bookingId)
-    try {
-      await updateManagerManualPayment(bookingId, action)
-      toast.success(
-        action === "confirm"
-          ? "Manual payment confirmed as paid!"
-          : "Manual payment declined."
-      )
-      onActionCompleted()
-    } catch (error: unknown) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not update payment"
-      )
-    } finally {
-      setBusyId(null)
-    }
-  }
+  const requestActions = pendingActions.filter(
+    (item) => item.actionType === "booking_request"
+  )
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
@@ -121,7 +100,7 @@ export function ManagerActionAndSchedule({
                 Action inbox
               </h2>
               <p className="text-xs text-[var(--feastora-muted)]">
-                Confirm incoming requests and review manual payments right here.
+                Accept or decline incoming catering booking requests here.
               </p>
             </div>
           </div>
@@ -135,10 +114,9 @@ export function ManagerActionAndSchedule({
           </Link>
         </div>
 
-        {pendingActions.length ? (
+        {requestActions.length ? (
           <div className="mt-5 space-y-3">
-            {pendingActions.map((item, index) => {
-              const isPayment = item.actionType === "manual_payment"
+            {requestActions.map((item, index) => {
               const isBusy = busyId === item.id
 
               return (
@@ -154,15 +132,8 @@ export function ManagerActionAndSchedule({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={cn(
-                          "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase",
-                          isPayment
-                            ? "bg-[#fdf3e3] text-[#8a5912]"
-                            : "bg-[#edf2fd] text-[#2f52a3]"
-                        )}
-                      >
-                        {isPayment ? "Manual payment" : "New request"}
+                      <span className="rounded-full bg-[#edf2fd] px-2.5 py-0.5 text-[10px] font-bold text-[#2f52a3] uppercase">
+                        New request
                       </span>
                       <span className="text-xs font-bold text-[var(--feastora-ink)] tabular-nums">
                         {formatBdt(item.amountBdt)}
@@ -188,23 +159,19 @@ export function ManagerActionAndSchedule({
                       type="button"
                       disabled={isBusy}
                       onClick={() =>
-                        void (isPayment
-                          ? handlePaymentDecision(item.id, "reject")
-                          : handleBookingDecision(item.id, "cancelled"))
+                        void handleBookingDecision(item.id, "cancelled")
                       }
-                      aria-label={isPayment ? "Reject payment" : "Decline request"}
+                      aria-label="Decline request"
                       className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white px-3 text-[11px] font-semibold text-[var(--feastora-ink-soft)] transition hover:border-[#fecaca] hover:bg-[#fef2f2] hover:text-[#b91c1c] disabled:opacity-50"
                     >
                       <X className="size-3.5" aria-hidden="true" />
-                      {isPayment ? "Reject" : "Decline"}
+                      Decline
                     </button>
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() =>
-                        void (isPayment
-                          ? handlePaymentDecision(item.id, "confirm")
-                          : handleBookingDecision(item.id, "confirmed"))
+                        void handleBookingDecision(item.id, "confirmed")
                       }
                       className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--feastora-night)] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#0f6457] disabled:opacity-60"
                     >
@@ -216,7 +183,7 @@ export function ManagerActionAndSchedule({
                       ) : (
                         <Check className="size-3.5" aria-hidden="true" />
                       )}
-                      {isPayment ? "Confirm paid" : "Accept"}
+                      Accept
                     </button>
                   </div>
                 </motion.div>

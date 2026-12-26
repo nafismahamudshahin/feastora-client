@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react"
 import {
   CalendarDays,
-  Check,
   CircleDollarSign,
   LoaderCircle,
   MapPin,
@@ -17,7 +16,6 @@ import { MANUAL_CHANNEL_LABELS } from "@/components/customer/manual-payment-moda
 import {
   fetchManagerBookings,
   updateManagerBookingStatus,
-  updateManagerManualPayment,
 } from "@/lib/manager/bookings-api"
 import type { BookingStatus, CateringBooking } from "@/lib/shared/booking-types"
 
@@ -104,34 +102,6 @@ export function ManagerBookingsPage() {
     }
   }
 
-  async function reviewManualPayment(
-    bookingId: string,
-    action: "confirm" | "reject"
-  ) {
-    setWorkingBookingId(bookingId)
-    try {
-      const updatedBooking = await updateManagerManualPayment(bookingId, action)
-      setBookings((current) =>
-        current.map((booking) =>
-          booking.id === bookingId ? updatedBooking : booking
-        )
-      )
-      toast.success(
-        action === "confirm"
-          ? "Manual payment marked as paid."
-          : "Manual payment request declined."
-      )
-    } catch (requestError) {
-      toast.error(
-        requestError instanceof Error
-          ? requestError.message
-          : "Could not update the payment"
-      )
-    } finally {
-      setWorkingBookingId(null)
-    }
-  }
-
   return (
     <div className="space-y-6 sm:space-y-8">
       <section className="relative isolate overflow-hidden rounded-[24px] bg-[var(--feastora-night)] px-6 py-7 text-white shadow-[0_20px_60px_rgba(16,24,39,0.12)] sm:px-8 sm:py-9">
@@ -148,8 +118,8 @@ export function ManagerBookingsPage() {
               Booking requests
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
-              Confirm requests, update event progress, and review manual
-              payments after an event is complete.
+              Confirm requests and update event progress. Payments unlock for
+              verified online checkout after an event is marked complete.
             </p>
           </div>
           <button
@@ -318,29 +288,10 @@ export function ManagerBookingsPage() {
                       </dl>
                     )}
                     {booking.payment.status === "manual_pending" && (
-                      <div className="mt-4 grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          disabled={workingBookingId === booking.id}
-                          onClick={() =>
-                            void reviewManualPayment(booking.id, "confirm")
-                          }
-                          className="inline-flex min-h-9 items-center justify-center gap-1 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white disabled:opacity-50"
-                        >
-                          <Check className="size-3.5" aria-hidden="true" />
-                          Confirm paid
-                        </button>
-                        <button
-                          type="button"
-                          disabled={workingBookingId === booking.id}
-                          onClick={() =>
-                            void reviewManualPayment(booking.id, "reject")
-                          }
-                          className="min-h-9 rounded-lg border border-[var(--feastora-border)] bg-white px-3 text-xs font-semibold text-[var(--feastora-ink)] disabled:opacity-50"
-                        >
-                          Reject
-                        </button>
-                      </div>
+                      <p className="mt-3 rounded-lg border border-[#f0dfc2] bg-white px-3 py-2 text-[11px] leading-5 text-[#6e460d]">
+                        Payment is only marked as Paid after verified Stripe or
+                        SSLCommerz checkout.
+                      </p>
                     )}
                   </div>
 
@@ -425,7 +376,7 @@ function BookingProgress({ booking }: { booking: CateringBooking }) {
 function getPaymentDescription(booking: CateringBooking) {
   if (booking.payment.status === "paid") return "Paid"
   if (booking.payment.status === "manual_pending") {
-    return "Customer requested manual payment confirmation."
+    return "Legacy manual request recorded. Final payment must be verified via Stripe or SSLCommerz."
   }
   if (booking.payment.status === "checkout_pending") {
     return `Customer is completing checkout with ${booking.payment.method ?? "an online provider"}.`
