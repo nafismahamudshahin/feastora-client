@@ -10,6 +10,7 @@ import {
   EyeOff,
   LoaderCircle,
   Package,
+  Pencil,
   Store,
   Trash2,
   UtensilsCrossed,
@@ -45,6 +46,7 @@ import {
   AdminSearchInput,
   AdminStatCard,
 } from "./admin-ui"
+import { AdminEditPackageDialog } from "./edit-package-dialog"
 
 const VISIBILITY_TABS = [
   { value: "all", label: "All" },
@@ -78,6 +80,7 @@ export function AdminPackagesPageView() {
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const [packageToDelete, setPackageToDelete] =
     useState<AdminPackageRecord | null>(null)
+  const [editPackageId, setEditPackageId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
   const abortRef = useRef<AbortController | null>(null)
@@ -576,6 +579,15 @@ export function AdminPackagesPageView() {
                                 {pkg.adminHidden ? "Unhide" : "Hide"}
                               </button>
 
+                              <button
+                                type="button"
+                                onClick={() => setEditPackageId(pkg.id)}
+                                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white px-2.5 text-[11px] font-semibold text-[var(--feastora-ink-soft)] transition hover:border-[var(--feastora-accent)] hover:text-[var(--feastora-ink)]"
+                              >
+                                <Pencil className="size-3" aria-hidden="true" />
+                                Edit
+                              </button>
+
                               {pkg.managerSuspended ? (
                                 <Link
                                   href="/dashboard/admin/managers"
@@ -714,6 +726,23 @@ export function AdminPackagesPageView() {
           )}
         </DialogContent>
       </Dialog>
+
+      <AdminEditPackageDialog
+        packageId={editPackageId}
+        categories={data?.categories ?? []}
+        onOpenChange={(open) => {
+          if (!open) setEditPackageId(null)
+        }}
+        onSaved={() =>
+          triggerQuery({
+            search: activeSearch,
+            category,
+            visibility,
+            sort,
+            page,
+          })
+        }
+      />
     </div>
   )
 }
