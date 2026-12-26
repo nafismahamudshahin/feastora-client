@@ -8,7 +8,7 @@ type RouteContext = {
 
 async function forwardPackageRequest(
   request: Request,
-  method: "GET" | "PATCH",
+  method: "GET" | "PATCH" | "DELETE",
   context: RouteContext
 ) {
   const { id } = await context.params
@@ -27,4 +27,8 @@ export function GET(request: Request, context: RouteContext) {
 
 export function PATCH(request: Request, context: RouteContext) {
   return forwardPackageRequest(request, "PATCH", context)
+}
+
+export function DELETE(request: Request, context: RouteContext) {
+  return forwardPackageRequest(request, "DELETE", context)
 }
