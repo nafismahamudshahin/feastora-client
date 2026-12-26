@@ -31,6 +31,15 @@ import {
   formatShortDate,
 } from "@/components/admin/overview/format"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  cancelCustomerBooking,
   fetchCustomerBookings,
   requestCustomerBookingPayment,
   verifyCustomerStripePayment,
@@ -39,14 +48,10 @@ import type {
   BookingPaymentMethod,
   BookingStatus,
   CateringBooking,
-  ManualPaymentDetails,
 } from "@/lib/shared/booking-types"
 import { cn } from "@/lib/shared/utils"
 
-import {
-  MANUAL_CHANNEL_LABELS,
-  ManualPaymentModal,
-} from "./manual-payment-modal"
+import { MANUAL_CHANNEL_LABELS } from "./manual-payment-modal"
 
 const progressStatuses: BookingStatus[] = [
   "requested",
@@ -107,10 +112,12 @@ export function CustomerBookingsPage() {
   const [error, setError] = useState<string | null>(null)
   const [paymentNotice, setPaymentNotice] = useState<string | null>(null)
   const [workingBookingId, setWorkingBookingId] = useState<string | null>(null)
+  const [bookingToCancel, setBookingToCancel] =
+    useState<CateringBooking | null>(null)
+  const [cancelReason, setCancelReason] = useState("")
+  const [isCancelling, setIsCancelling] = useState(false)
   const [tab, setTab] = useState<BookingTab>("all")
   const [search, setSearch] = useState("")
-  const [manualModalBooking, setManualModalBooking] =
-    useState<CateringBooking | null>(null)
 
   const loadBookings = useCallback(async (isInitial = false) => {
     if (isInitial) setIsLoading(true)
@@ -262,19 +269,28 @@ export function CustomerBookingsPage() {
     }
   }
 
-  async function handleManualSubmit(
-    bookingId: string,
-    details: ManualPaymentDetails
-  ) {
-    setWorkingBookingId(bookingId)
+  async function handleConfirmCancel() {
+    if (!bookingToCancel) return
+    setIsCancelling(true)
     try {
-      await requestCustomerBookingPayment(bookingId, "manual", details)
-      toast.success(
-        "Manual payment details submitted! The caterer will verify it shortly."
+      const updated = await cancelCustomerBooking(
+        bookingToCancel.id,
+        cancelReason
       )
-      await loadBookings(false)
+      setBookings((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item))
+      )
+      toast.success("Booking request cancelled.")
+      setBookingToCancel(null)
+      setCancelReason("")
+    } catch (requestError) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not cancel this booking"
+      )
     } finally {
-      setWorkingBookingId(null)
+      setIsCancelling(false)
     }
   }
 
@@ -292,7 +308,13 @@ export function CustomerBookingsPage() {
       }
       if (b.status === "completed") {
         completed += 1
-        if (b.payment.status === "due") due += 1
+        if (
+          b.payment.status === "due" ||
+          b.payment.status === "manual_pending" ||
+          b.payment.status === "failed"
+        ) {
+          due += 1
+        }
       }
     }
     return { total: bookings.length, active, completed, due }
@@ -313,7 +335,12 @@ export function CustomerBookingsPage() {
         return false
       } else if (
         tab === "due" &&
-        !(item.status === "completed" && item.payment.status === "due")
+        !(
+          item.status === "completed" &&
+          (item.payment.status === "due" ||
+            item.payment.status === "manual_pending" ||
+            item.payment.status === "failed")
+        )
       ) {
         return false
       } else if (tab === "cancelled" && item.status !== "cancelled") {
@@ -379,8 +406,8 @@ export function CustomerBookingsPage() {
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
               Follow every celebration from request to serving, and settle
-              completed events via Stripe, SSLCommerz, or verified manual
-              payment.
+              completed events securely via Stripe or SSLCommerz with automatic
+              server-side verification.
             </p>
           </div>
 
@@ -587,8 +614,11 @@ export function CustomerBookingsPage() {
                   booking={booking}
                   isWorking={workingBookingId === booking.id}
                   onOnlinePayment={handleOnlinePayment}
-                  onOpenManualModal={() => setManualModalBooking(booking)}
                   onVerifyPayment={handleVerifyPayment}
+                  onRequestCancel={(item) => {
+                    setCancelReason("")
+                    setBookingToCancel(item)
+                  }}
                 />
               ))}
             </div>
@@ -631,13 +661,63 @@ export function CustomerBookingsPage() {
         </div>
       )}
 
-      <ManualPaymentModal
-        booking={manualModalBooking}
+      <Dialog
+        open={Boolean(bookingToCancel)}
         onOpenChange={(open) => {
-          if (!open) setManualModalBooking(null)
+          if (!open && !isCancelling) setBookingToCancel(null)
         }}
-        onSubmit={handleManualSubmit}
-      />
+      >
+        <DialogContent className="sm:max-w-md">
+          {bookingToCancel && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl font-semibold">
+                  Cancel booking request?
+                </DialogTitle>
+                <DialogDescription className="text-xs">
+                  This cancels your pending request for{" "}
+                  <strong>{bookingToCancel.package.name}</strong>.
+                </DialogDescription>
+              </DialogHeader>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-semibold text-[var(--feastora-ink-soft)]">
+                  Reason (optional)
+                </span>
+                <textarea
+                  rows={3}
+                  maxLength={300}
+                  value={cancelReason}
+                  onChange={(event) => setCancelReason(event.target.value)}
+                  placeholder="Let the caterer know why you are cancelling..."
+                  className="w-full resize-none rounded-xl border border-[var(--feastora-border)] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[var(--feastora-accent)]"
+                />
+              </label>
+              <DialogFooter>
+                <button
+                  type="button"
+                  disabled={isCancelling}
+                  onClick={() => setBookingToCancel(null)}
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--feastora-border)] bg-white px-5 text-xs font-semibold text-[var(--feastora-ink-soft)]"
+                >
+                  Keep booking
+                </button>
+                <button
+                  type="button"
+                  disabled={isCancelling}
+                  onClick={() => void handleConfirmCancel()}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#dc2626] px-5 text-xs font-bold text-white transition hover:bg-[#b91c1c] disabled:opacity-60"
+                >
+                  {isCancelling && (
+                    <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                  )}
+                  Cancel request
+                </button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
     </div>
   )
 }
@@ -647,15 +727,15 @@ function BookingCard({
   index,
   isWorking,
   onOnlinePayment,
-  onOpenManualModal,
   onVerifyPayment,
+  onRequestCancel,
 }: {
   booking: CateringBooking
   index: number
   isWorking: boolean
   onOnlinePayment: (bookingId: string, method: "stripe" | "sslcommerz") => void
-  onOpenManualModal: () => void
   onVerifyPayment: (bookingId: string) => void
+  onRequestCancel: (booking: CateringBooking) => void
 }) {
   const prefersReducedMotion = useReducedMotion()
   const currentStep = progressStatuses.indexOf(booking.status)
@@ -701,13 +781,34 @@ function BookingCard({
           </h2>
         </div>
 
-        <div className="rounded-2xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)] px-4 py-3 sm:min-w-44 sm:text-right">
-          <p className="text-[10px] font-bold tracking-[0.12em] text-[var(--feastora-muted)] uppercase">
-            Total estimate
-          </p>
-          <p className="mt-1 font-serif text-2xl leading-none font-semibold text-[var(--feastora-ink)] tabular-nums">
-            {formatBdt(amountBdt)}
-          </p>
+        <div className="flex flex-col items-start gap-2.5 sm:items-end">
+          <div className="rounded-2xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)] px-4 py-3 sm:min-w-44 sm:text-right">
+            <p className="text-[10px] font-bold tracking-[0.12em] text-[var(--feastora-muted)] uppercase">
+              Total estimate
+            </p>
+            <p className="mt-1 font-serif text-2xl leading-none font-semibold text-[var(--feastora-ink)] tabular-nums">
+              {formatBdt(amountBdt)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {booking.status === "requested" && (
+              <button
+                type="button"
+                onClick={() => onRequestCancel(booking)}
+                className="inline-flex items-center gap-1 rounded-full border border-[#fecaca] bg-[#fef2f2] px-3 py-1.5 text-xs font-semibold text-[#b91c1c] transition hover:bg-[#fee2e2]"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+                Cancel
+              </button>
+            )}
+            <Link
+              href={`/dashboard/customer/bookings/${encodeURIComponent(booking.id)}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--feastora-border)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--feastora-ink-soft)] transition hover:border-[var(--feastora-accent)]/50 hover:text-[var(--feastora-accent-deep)]"
+            >
+              View details
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -813,7 +914,6 @@ function BookingCard({
           booking={booking}
           isWorking={isWorking}
           onOnlinePayment={onOnlinePayment}
-          onOpenManualModal={onOpenManualModal}
           onVerifyPayment={onVerifyPayment}
         />
       </div>
@@ -825,13 +925,11 @@ function PaymentPanel({
   booking,
   isWorking,
   onOnlinePayment,
-  onOpenManualModal,
   onVerifyPayment,
 }: {
   booking: CateringBooking
   isWorking: boolean
   onOnlinePayment: (bookingId: string, method: "stripe" | "sslcommerz") => void
-  onOpenManualModal: () => void
   onVerifyPayment: (bookingId: string) => void
 }) {
   const { status, method, manualDetails } = booking.payment
@@ -877,10 +975,14 @@ function PaymentPanel({
           complete.
         </p>
       ) : status === "manual_pending" ? (
-        <div className="mt-3 space-y-2.5 rounded-xl border border-[#f5d5a6] bg-[#fff9ef] p-3.5 text-xs text-[#6e460d]">
+        <div className="mt-3 space-y-3 rounded-xl border border-[#f5d5a6] bg-[#fff9ef] p-3.5 text-xs text-[#6e460d]">
           <p className="flex items-center gap-1.5 font-bold">
             <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
-            Awaiting caterer verification
+            Verified online payment required
+          </p>
+          <p className="text-[11px] leading-5 opacity-90">
+            Manual confirmation is disabled. Complete verified payment via
+            Stripe or SSLCommerz to mark this booking as Paid.
           </p>
           {manualDetails && (
             <dl className="space-y-1 border-t border-[#f0dfc2] pt-2 text-[11px]">
@@ -897,14 +999,6 @@ function PaymentPanel({
                   {manualDetails.senderName}
                 </dd>
               </div>
-              {manualDetails.senderNumber && (
-                <div className="flex justify-between gap-2">
-                  <dt className="opacity-75">Number</dt>
-                  <dd className="font-mono font-semibold">
-                    {manualDetails.senderNumber}
-                  </dd>
-                </div>
-              )}
               {manualDetails.transactionId && (
                 <div className="flex justify-between gap-2">
                   <dt className="opacity-75">TrxID</dt>
@@ -915,6 +1009,26 @@ function PaymentPanel({
               )}
             </dl>
           )}
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              disabled={isWorking}
+              onClick={() => onOnlinePayment(booking.id, "stripe")}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--feastora-night)] px-4 text-xs font-bold text-white transition hover:bg-[var(--feastora-deep)] disabled:opacity-50"
+            >
+              <CreditCard className="size-3.5 text-[#7ef0dd]" aria-hidden="true" />
+              Pay with Stripe
+            </button>
+            <button
+              type="button"
+              disabled={isWorking}
+              onClick={() => onOnlinePayment(booking.id, "sslcommerz")}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--feastora-border)] bg-white px-4 text-xs font-bold text-[var(--feastora-ink)] transition hover:border-[#3bcbb5] disabled:opacity-50"
+            >
+              <Globe className="size-3.5 text-[#1ca992]" aria-hidden="true" />
+              Pay with SSLCommerz
+            </button>
+          </div>
         </div>
       ) : status === "checkout_pending" ? (
         <div className="mt-3 space-y-3 rounded-xl border border-[#c7daf9] bg-[#edf2fd] p-3.5">
@@ -948,6 +1062,12 @@ function PaymentPanel({
         </div>
       ) : booking.status === "completed" ? (
         <div className="mt-3.5 space-y-2.5">
+          {status === "failed" && (
+            <p className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3 py-2 text-[11px] font-medium text-[#b91c1c]">
+              Your last payment attempt failed. Please try again via Stripe or
+              SSLCommerz.
+            </p>
+          )}
           <p className="text-[11px] font-medium text-[var(--feastora-muted)]">
             Choose a secure payment method to settle this event:
           </p>
@@ -986,20 +1106,14 @@ function PaymentPanel({
             </span>
           </button>
 
-          <button
-            type="button"
-            disabled={isWorking}
-            onClick={onOpenManualModal}
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#f3c9c2] bg-[#fff5f2] px-4 text-xs font-bold text-[#b43e2d] transition hover:border-[var(--feastora-accent)] hover:bg-[#ffebe6] disabled:opacity-50"
-          >
-            <span className="flex items-center gap-2">
-              <Wallet className="size-4" aria-hidden="true" />
-              Manual payment
-            </span>
-            <span className="text-[10px] font-medium opacity-80">
-              Submit info
-            </span>
-          </button>
+          <p className="flex items-start gap-1.5 rounded-xl bg-white/80 px-3 py-2 text-[11px] leading-4 text-[var(--feastora-muted)]">
+            <ShieldCheck
+              className="mt-0.5 size-3.5 shrink-0 text-[#0f6457]"
+              aria-hidden="true"
+            />
+            Verified server-side after checkout. Payments are never marked paid
+            manually.
+          </p>
         </div>
       ) : (
         <p className="mt-3 rounded-xl bg-white p-3.5 text-xs leading-5 text-[var(--feastora-muted)]">

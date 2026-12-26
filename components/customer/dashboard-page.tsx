@@ -54,6 +54,8 @@ function getPaymentStatusLabel(booking: CateringBooking): TransactionStatus {
   if (booking.status === "cancelled") return "Cancelled"
   const status = booking.payment.status
   if (status === "paid") return "Paid"
+  if (status === "failed") return "Failed"
+  if (status === "refunded") return "Refunded"
   if (status === "manual_pending") return "Awaiting Review"
   if (status === "checkout_pending") return "Checkout"
   if (status === "due") return "Due"

@@ -43,6 +43,23 @@ export async function fetchCustomerBookings() {
   return result.bookings
 }
 
+export async function fetchCustomerBooking(
+  bookingId: string,
+  signal?: AbortSignal
+) {
+  const result = await requestCustomerBookings(
+    `/api/customer/bookings/${encodeURIComponent(bookingId)}`,
+    "Could not load this booking",
+    { signal }
+  )
+
+  if (!result.booking) {
+    throw new Error("The booking service returned an invalid response")
+  }
+
+  return result.booking
+}
+
 export async function createCustomerBooking(input: {
   packageId: string
   eventDate: string
@@ -118,4 +135,25 @@ export async function verifyCustomerStripePayment(
     booking: result.booking,
     paymentConfirmed: result.paymentConfirmed,
   }
+}
+
+export async function cancelCustomerBooking(
+  bookingId: string,
+  reason?: string
+) {
+  const result = await requestCustomerBookings(
+    `/api/customer/bookings/${encodeURIComponent(bookingId)}/cancel`,
+    "Could not cancel this booking",
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(reason?.trim() ? { reason: reason.trim() } : {}),
+    }
+  )
+
+  if (!result.booking) {
+    throw new Error("The booking service returned an invalid response")
+  }
+
+  return result.booking
 }
