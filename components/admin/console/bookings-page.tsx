@@ -58,6 +58,8 @@ const STATUS_OPTIONS = [
 const PAYMENT_OPTIONS = [
   { value: "all", label: "All payments" },
   { value: "paid", label: "Paid" },
+  { value: "failed", label: "Failed" },
+  { value: "refunded", label: "Refunded" },
   { value: "manual_pending", label: "Awaiting review" },
   { value: "checkout_pending", label: "Checkout pending" },
   { value: "due", label: "Due" },
@@ -72,6 +74,8 @@ const SORT_OPTIONS = [
 
 const PAYMENT_BADGE: Record<string, { label: string; className: string }> = {
   paid: { label: "Paid", className: "bg-[#e4f7f3] text-[#0f6457]" },
+  failed: { label: "Failed", className: "bg-[#fee2e2] text-[#b91c1c]" },
+  refunded: { label: "Refunded", className: "bg-[#f3edfc] text-[#5e3a8c]" },
   manual_pending: {
     label: "Awaiting review",
     className: "bg-[#fdf3e3] text-[#8a5912]",
@@ -96,6 +100,9 @@ export function AdminBookingsPageView() {
   const [activeSearch, setActiveSearch] = useState("")
   const [status, setStatus] = useState("all")
   const [paymentStatus, setPaymentStatus] = useState("all")
+  const [managerId, setManagerId] = useState("all")
+  const [dateFrom, setDateFrom] = useState("")
+  const [dateTo, setDateTo] = useState("")
   const [sort, setSort] = useState("recent")
   const [page, setPage] = useState(1)
   const [isInitialLoading, setIsInitialLoading] = useState(true)
@@ -112,6 +119,9 @@ export function AdminBookingsPageView() {
       search: string
       status: string
       paymentStatus: string
+      managerId: string
+      dateFrom: string
+      dateTo: string
       sort: string
       page: number
     }) => {
@@ -119,7 +129,20 @@ export function AdminBookingsPageView() {
       const controller = new AbortController()
       abortRef.current = controller
 
-      return fetchAdminBookings({ ...params, limit: PAGE_LIMIT }, controller.signal)
+      return fetchAdminBookings(
+        {
+          search: params.search,
+          status: params.status,
+          paymentStatus: params.paymentStatus,
+          ...(params.managerId !== "all" ? { managerId: params.managerId } : {}),
+          ...(params.dateFrom ? { dateFrom: params.dateFrom } : {}),
+          ...(params.dateTo ? { dateTo: params.dateTo } : {}),
+          sort: params.sort,
+          page: params.page,
+          limit: PAGE_LIMIT,
+        },
+        controller.signal
+      )
         .then((result) => {
           if (controller.signal.aborted) return
           setData(result)
@@ -149,6 +172,9 @@ export function AdminBookingsPageView() {
       search: "",
       status: "all",
       paymentStatus: "all",
+      managerId: "all",
+      dateFrom: "",
+      dateTo: "",
       sort: "recent",
       page: 1,
     })
@@ -163,6 +189,9 @@ export function AdminBookingsPageView() {
       search: string
       status: string
       paymentStatus: string
+      managerId: string
+      dateFrom: string
+      dateTo: string
       sort: string
       page: number
     }) => {
@@ -183,6 +212,9 @@ export function AdminBookingsPageView() {
         search: trimmed,
         status,
         paymentStatus,
+        managerId,
+        dateFrom,
+        dateTo,
         sort,
         page: 1,
       })
@@ -195,7 +227,16 @@ export function AdminBookingsPageView() {
     const trimmed = searchInput.trim()
     setActiveSearch(trimmed)
     setPage(1)
-    triggerQuery({ search: trimmed, status, paymentStatus, sort, page: 1 })
+    triggerQuery({
+      search: trimmed,
+      status,
+      paymentStatus,
+      managerId,
+      dateFrom,
+      dateTo,
+      sort,
+      page: 1,
+    })
   }
 
   function handleClearSearch() {
@@ -203,7 +244,16 @@ export function AdminBookingsPageView() {
     setSearchInput("")
     setActiveSearch("")
     setPage(1)
-    triggerQuery({ search: "", status, paymentStatus, sort, page: 1 })
+    triggerQuery({
+      search: "",
+      status,
+      paymentStatus,
+      managerId,
+      dateFrom,
+      dateTo,
+      sort,
+      page: 1,
+    })
   }
 
   function handleReset() {
@@ -212,12 +262,18 @@ export function AdminBookingsPageView() {
     setActiveSearch("")
     setStatus("all")
     setPaymentStatus("all")
+    setManagerId("all")
+    setDateFrom("")
+    setDateTo("")
     setSort("recent")
     setPage(1)
     triggerQuery({
       search: "",
       status: "all",
       paymentStatus: "all",
+      managerId: "all",
+      dateFrom: "",
+      dateTo: "",
       sort: "recent",
       page: 1,
     })
@@ -225,11 +281,15 @@ export function AdminBookingsPageView() {
 
   const stats = data?.stats
   const bookings = data?.bookings ?? []
+  const managers = data?.managers ?? []
   const pagination = data?.pagination
   const hasFilters =
     Boolean(activeSearch) ||
     status !== "all" ||
     paymentStatus !== "all" ||
+    managerId !== "all" ||
+    Boolean(dateFrom) ||
+    Boolean(dateTo) ||
     sort !== "recent"
 
   return (
@@ -246,6 +306,9 @@ export function AdminBookingsPageView() {
             search: activeSearch,
             status,
             paymentStatus,
+            managerId,
+            dateFrom,
+            dateTo,
             sort,
             page,
           })
@@ -264,6 +327,9 @@ export function AdminBookingsPageView() {
               search: activeSearch,
               status,
               paymentStatus,
+              managerId,
+              dateFrom,
+              dateTo,
               sort,
               page,
             })
@@ -342,6 +408,9 @@ export function AdminBookingsPageView() {
                       search: activeSearch,
                       status: nextStatus,
                       paymentStatus,
+                      managerId,
+                      dateFrom,
+                      dateTo,
                       sort,
                       page: 1,
                     })
@@ -366,6 +435,9 @@ export function AdminBookingsPageView() {
                       search: activeSearch,
                       status,
                       paymentStatus: nextPay,
+                      managerId,
+                      dateFrom,
+                      dateTo,
                       sort,
                       page: 1,
                     })
@@ -381,6 +453,78 @@ export function AdminBookingsPageView() {
                 </select>
 
                 <select
+                  value={managerId}
+                  onChange={(event) => {
+                    const nextManager = event.target.value
+                    setManagerId(nextManager)
+                    setPage(1)
+                    triggerQuery({
+                      search: activeSearch,
+                      status,
+                      paymentStatus,
+                      managerId: nextManager,
+                      dateFrom,
+                      dateTo,
+                      sort,
+                      page: 1,
+                    })
+                  }}
+                  aria-label="Filter by catering manager"
+                  className="h-9 max-w-[180px] rounded-full border border-[var(--feastora-border)] bg-[var(--feastora-paper)] px-3.5 text-xs font-semibold text-[var(--feastora-ink-soft)] outline-none transition focus:border-[var(--feastora-accent)] focus:bg-white"
+                >
+                  <option value="all">All managers</option>
+                  {managers.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(event) => {
+                    const nextFrom = event.target.value
+                    setDateFrom(nextFrom)
+                    setPage(1)
+                    triggerQuery({
+                      search: activeSearch,
+                      status,
+                      paymentStatus,
+                      managerId,
+                      dateFrom: nextFrom,
+                      dateTo,
+                      sort,
+                      page: 1,
+                    })
+                  }}
+                  aria-label="Event date from"
+                  className="h-9 rounded-full border border-[var(--feastora-border)] bg-[var(--feastora-paper)] px-3 text-xs font-semibold text-[var(--feastora-ink-soft)] outline-none"
+                />
+
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(event) => {
+                    const nextTo = event.target.value
+                    setDateTo(nextTo)
+                    setPage(1)
+                    triggerQuery({
+                      search: activeSearch,
+                      status,
+                      paymentStatus,
+                      managerId,
+                      dateFrom,
+                      dateTo: nextTo,
+                      sort,
+                      page: 1,
+                    })
+                  }}
+                  aria-label="Event date to"
+                  className="h-9 rounded-full border border-[var(--feastora-border)] bg-[var(--feastora-paper)] px-3 text-xs font-semibold text-[var(--feastora-ink-soft)] outline-none"
+                />
+
+                <select
                   value={sort}
                   onChange={(event) => {
                     const nextSort = event.target.value
@@ -390,6 +534,9 @@ export function AdminBookingsPageView() {
                       search: activeSearch,
                       status,
                       paymentStatus,
+                      managerId,
+                      dateFrom,
+                      dateTo,
                       sort: nextSort,
                       page: 1,
                     })
@@ -449,8 +596,8 @@ export function AdminBookingsPageView() {
                               </p>
                               <p className="mt-0.5 max-w-[230px] truncate text-[11px] text-[var(--feastora-muted)]">
                                 {booking.package.name}
-                                {booking.package.category
-                                  ? ` · ${booking.package.category}`
+                                {booking.managerName
+                                  ? ` · ${booking.managerName}`
                                   : ""}
                               </p>
                             </td>
@@ -583,6 +730,9 @@ export function AdminBookingsPageView() {
                         search: activeSearch,
                         status,
                         paymentStatus,
+                        managerId,
+                        dateFrom,
+                        dateTo,
                         sort,
                         page: nextPage,
                       })
@@ -637,6 +787,14 @@ export function AdminBookingsPageView() {
                 <p className="font-semibold text-[var(--feastora-ink)]">
                   {selectedBooking.customer.name}
                 </p>
+                {selectedBooking.managerName && (
+                  <p className="text-[var(--feastora-muted)]">
+                    Caterer:{" "}
+                    <strong className="text-[var(--feastora-ink-soft)]">
+                      {selectedBooking.managerName}
+                    </strong>
+                  </p>
+                )}
                 {selectedBooking.customer.email && (
                   <p className="inline-flex items-center gap-2 text-[var(--feastora-muted)]">
                     <Mail className="size-3.5" aria-hidden="true" />

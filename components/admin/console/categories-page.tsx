@@ -10,6 +10,7 @@ import {
   EyeOff,
   LoaderCircle,
   Package,
+  Pencil,
   Plus,
   Tags,
   Trash2,
@@ -29,9 +30,11 @@ import {
   createAdminCategory,
   deleteAdminCategory,
   fetchAdminCategories,
+  updateAdminCategory,
   type AdminCategoriesResponse,
   type AdminCategoryRecord,
 } from "@/lib/admin/console-api"
+import { getSafeProfileImageUrl } from "@/lib/shared/profile-image"
 import { cn } from "@/lib/shared/utils"
 
 import { formatCompactBdt } from "../overview/format"
@@ -71,8 +74,12 @@ export function AdminCategoriesPageView() {
   const [error, setError] = useState<string | null>(null)
 
   const [createOpen, setCreateOpen] = useState(false)
+  const [editingCategory, setEditingCategory] =
+    useState<AdminCategoryRecord | null>(null)
   const [newName, setNewName] = useState("")
   const [newDescription, setNewDescription] = useState("")
+  const [newImageUrl, setNewImageUrl] = useState("")
+  const [newIcon, setNewIcon] = useState("")
   const [createError, setCreateError] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -156,23 +163,48 @@ export function AdminCategoriesPageView() {
       setCreateError("Category name must be at least 2 characters.")
       return
     }
+    const trimmedImage = newImageUrl.trim()
+    if (trimmedImage && !getSafeProfileImageUrl(trimmedImage)) {
+      setCreateError("Enter a valid HTTP or HTTPS image URL.")
+      return
+    }
 
     setIsCreating(true)
     try {
-      const created = await createAdminCategory({
-        name: trimmedName,
-        ...(newDescription.trim() ? { description: newDescription.trim() } : {}),
-      })
-      toast.success(`Category "${created.name}" created.`)
+      if (editingCategory && editingCategory.id) {
+        const updated = await updateAdminCategory(editingCategory.id, {
+          name: trimmedName,
+          description: newDescription.trim(),
+          imageUrl: trimmedImage,
+          icon: newIcon.trim(),
+        })
+        toast.success(`Category "${updated.name}" updated.`)
+      } else {
+        const created = await createAdminCategory({
+          name: trimmedName,
+          description: newDescription.trim(),
+          imageUrl: trimmedImage,
+          icon: newIcon.trim(),
+          ...(editingCategory ? { upsertMetadata: true } : {}),
+        })
+        toast.success(
+          editingCategory
+            ? `Category "${created.name}" updated.`
+            : `Category "${created.name}" created.`
+        )
+      }
       setNewName("")
       setNewDescription("")
+      setNewImageUrl("")
+      setNewIcon("")
+      setEditingCategory(null)
       setCreateOpen(false)
       triggerQuery({ search: activeSearch, sort })
     } catch (requestError: unknown) {
       setCreateError(
         requestError instanceof Error
           ? requestError.message
-          : "Could not create category"
+          : "Could not save category"
       )
     } finally {
       setIsCreating(false)
@@ -218,6 +250,11 @@ export function AdminCategoriesPageView() {
           <button
             type="button"
             onClick={() => {
+              setEditingCategory(null)
+              setNewName("")
+              setNewDescription("")
+              setNewImageUrl("")
+              setNewIcon("")
               setCreateError(null)
               setCreateOpen(true)
             }}
@@ -355,34 +392,64 @@ export function AdminCategoriesPageView() {
                     >
                       <div>
                         <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <h3 className="truncate font-serif text-xl font-semibold text-[var(--feastora-ink)]">
-                                {cat.name}
-                              </h3>
-                              {cat.isCustom && (
-                                <span className="rounded-full bg-[var(--feastora-mint-tint)] px-2 py-0.5 text-[10px] font-bold text-[#0f6457]">
-                                  Custom
-                                </span>
+                          <div className="flex min-w-0 items-start gap-3">
+                            {getSafeProfileImageUrl(cat.imageUrl) ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={getSafeProfileImageUrl(cat.imageUrl) ?? ""}
+                                alt={cat.name}
+                                className="size-11 shrink-0 rounded-xl border border-[var(--feastora-border)] object-cover"
+                              />
+                            ) : cat.icon ? (
+                              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[var(--feastora-border)] bg-white text-lg">
+                                {cat.icon}
+                              </span>
+                            ) : null}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="truncate font-serif text-xl font-semibold text-[var(--feastora-ink)]">
+                                  {cat.name}
+                                </h3>
+                                {cat.isCustom && (
+                                  <span className="rounded-full bg-[var(--feastora-mint-tint)] px-2 py-0.5 text-[10px] font-bold text-[#0f6457]">
+                                    Custom
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-1 text-xs text-[var(--feastora-muted)] tabular-nums">
+                                {cat.packageCount}{" "}
+                                {cat.packageCount === 1 ? "package" : "packages"}
+                                {cat.hiddenCount > 0 && (
+                                  <span className="ml-2 inline-flex items-center gap-1 font-semibold text-[#b43e2d]">
+                                    <EyeOff className="size-3" aria-hidden="true" />
+                                    {cat.hiddenCount} hidden
+                                  </span>
+                                )}
+                              </p>
+                              {cat.description && (
+                                <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-[var(--feastora-muted)]">
+                                  {cat.description}
+                                </p>
                               )}
                             </div>
-                            <p className="mt-1 text-xs text-[var(--feastora-muted)] tabular-nums">
-                              {cat.packageCount}{" "}
-                              {cat.packageCount === 1 ? "package" : "packages"}
-                              {cat.hiddenCount > 0 && (
-                                <span className="ml-2 inline-flex items-center gap-1 font-semibold text-[#b43e2d]">
-                                  <EyeOff className="size-3" aria-hidden="true" />
-                                  {cat.hiddenCount} hidden
-                                </span>
-                              )}
-                            </p>
-                            {cat.description && (
-                              <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-[var(--feastora-muted)]">
-                                {cat.description}
-                              </p>
-                            )}
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingCategory(cat)
+                                setNewName(cat.name)
+                                setNewDescription(cat.description ?? "")
+                                setNewImageUrl(cat.imageUrl ?? "")
+                                setNewIcon(cat.icon ?? "")
+                                setCreateError(null)
+                                setCreateOpen(true)
+                              }}
+                              aria-label={`Edit ${cat.name} category`}
+                              className="inline-flex size-8 items-center justify-center rounded-full border border-[var(--feastora-border)] bg-white text-[var(--feastora-ink-soft)] transition hover:border-[var(--feastora-accent)] hover:text-[var(--feastora-ink)]"
+                            >
+                              <Pencil className="size-3.5" aria-hidden="true" />
+                            </button>
                             {canDelete && (
                               <button
                                 type="button"
@@ -511,10 +578,12 @@ export function AdminCategoriesPageView() {
                 </span>
                 <div>
                   <DialogTitle className="font-serif text-xl font-semibold">
-                    Create new category
+                    {editingCategory ? "Edit category" : "Create new category"}
                   </DialogTitle>
                   <DialogDescription className="mt-0.5 text-xs">
-                    Add a category to organize Feastora catering packages.
+                    {editingCategory
+                      ? "Update category details, icon, or image."
+                      : "Add a category to organize Feastora catering packages."}
                   </DialogDescription>
                 </div>
               </div>
@@ -564,6 +633,45 @@ export function AdminCategoriesPageView() {
               />
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="new-category-image"
+                  className="text-xs font-bold tracking-wide text-[var(--feastora-ink-soft)] uppercase"
+                >
+                  Image URL (optional)
+                </label>
+                <input
+                  id="new-category-image"
+                  type="url"
+                  value={newImageUrl}
+                  onChange={(event) => {
+                    setNewImageUrl(event.target.value)
+                    setCreateError(null)
+                  }}
+                  placeholder="https://example.com/category.jpg"
+                  className="h-10 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-3.5 text-xs text-[var(--feastora-ink)] outline-none focus:border-[var(--feastora-accent)]"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="new-category-icon"
+                  className="text-xs font-bold tracking-wide text-[var(--feastora-ink-soft)] uppercase"
+                >
+                  Icon (emoji)
+                </label>
+                <input
+                  id="new-category-icon"
+                  type="text"
+                  maxLength={32}
+                  value={newIcon}
+                  onChange={(event) => setNewIcon(event.target.value)}
+                  placeholder="e.g. 💍"
+                  className="h-10 w-full rounded-xl border border-[var(--feastora-border)] bg-white px-3.5 text-xs text-[var(--feastora-ink)] outline-none focus:border-[var(--feastora-accent)]"
+                />
+              </div>
+            </div>
+
             {createError && (
               <div
                 role="alert"
@@ -594,8 +702,10 @@ export function AdminCategoriesPageView() {
                       className="size-3.5 animate-spin"
                       aria-hidden="true"
                     />
-                    Creating...
+                    Saving...
                   </>
+                ) : editingCategory ? (
+                  "Save category"
                 ) : (
                   <>
                     <Plus className="size-3.5" aria-hidden="true" />

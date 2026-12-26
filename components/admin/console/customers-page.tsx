@@ -5,20 +5,39 @@ import { motion, useReducedMotion } from "framer-motion"
 import {
   CalendarCheck2,
   CircleDollarSign,
+  Eye,
+  LoaderCircle,
+  Mail,
   MapPin,
   Phone,
   Sparkles,
+  UserCog,
   UsersRound,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { ProfileAvatar } from "@/components/shared/profile-avatar"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  fetchAdminCustomerDetails,
   fetchAdminCustomers,
+  updateUserRole,
+  type AdminCustomerDetailsResponse,
+  type AdminCustomerRecord,
   type AdminCustomersResponse,
 } from "@/lib/admin/console-api"
+import type { BookingStatusKey } from "@/lib/admin/overview-api"
 import { cn } from "@/lib/shared/utils"
 
 import {
+  BOOKING_STATUS_META,
   formatBdt,
   formatCompactBdt,
   formatShortDate,
@@ -59,6 +78,16 @@ export function AdminCustomersPageView() {
   const [isInitialLoading, setIsInitialLoading] = useState(true)
   const [isFetching, setIsFetching] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [roleTarget, setRoleTarget] = useState<AdminCustomerRecord | null>(null)
+  const [nextRole, setNextRole] = useState<"customer" | "manager" | "admin">(
+    "manager"
+  )
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false)
+  const [detailsId, setDetailsId] = useState<string | null>(null)
+  const [details, setDetails] = useState<AdminCustomerDetailsResponse | null>(
+    null
+  )
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false)
 
   const abortRef = useRef<AbortController | null>(null)
   const debounceRef = useRef<number | null>(null)
@@ -106,6 +135,54 @@ export function AdminCustomersPageView() {
       if (debounceRef.current !== null) window.clearTimeout(debounceRef.current)
     }
   }, [runFetch])
+
+  useEffect(() => {
+    if (!detailsId) return
+    const controller = new AbortController()
+    const id = detailsId
+    void Promise.resolve().then(() => {
+      if (controller.signal.aborted) return
+      setIsLoadingDetails(true)
+      setDetails(null)
+      fetchAdminCustomerDetails(id, controller.signal)
+        .then((result) => {
+          if (!controller.signal.aborted) setDetails(result)
+        })
+        .catch((requestError: unknown) => {
+          if (!controller.signal.aborted) {
+            toast.error(
+              requestError instanceof Error
+                ? requestError.message
+                : "Could not load customer details"
+            )
+            setDetailsId(null)
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setIsLoadingDetails(false)
+        })
+    })
+    return () => controller.abort()
+  }, [detailsId])
+
+  async function handleConfirmRoleChange() {
+    if (!roleTarget) return
+    setIsUpdatingRole(true)
+    try {
+      await updateUserRole(roleTarget.id, nextRole)
+      toast.success(`${roleTarget.name} is now a ${nextRole}.`)
+      setRoleTarget(null)
+      triggerQuery({ search: activeSearch, filter, sort, page })
+    } catch (requestError: unknown) {
+      toast.error(
+        requestError instanceof Error
+          ? requestError.message
+          : "Could not update role"
+      )
+    } finally {
+      setIsUpdatingRole(false)
+    }
+  }
 
   const triggerQuery = useCallback(
     (next: { search: string; filter: string; sort: string; page: number }) => {
@@ -324,7 +401,8 @@ export function AdminCustomersPageView() {
                         <th className="px-4 pb-3 text-center">Bookings</th>
                         <th className="px-4 pb-3 text-center">Completed</th>
                         <th className="px-4 pb-3 text-right">Total spent</th>
-                        <th className="pl-4 pb-3 text-right">Joined</th>
+                        <th className="px-4 pb-3 text-right">Joined</th>
+                        <th className="pl-4 pb-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--feastora-border)]/65 text-xs">
@@ -380,8 +458,31 @@ export function AdminCustomersPageView() {
                           <td className="px-4 py-4 text-right font-bold text-[var(--feastora-ink)] tabular-nums">
                             {formatBdt(customer.totalSpentBdt)}
                           </td>
-                          <td className="py-4 pl-4 text-right text-[var(--feastora-muted)] tabular-nums">
+                          <td className="px-4 py-4 text-right text-[var(--feastora-muted)] tabular-nums">
                             {formatShortDate(customer.createdAt)}
+                          </td>
+                          <td className="py-4 pl-4 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setDetailsId(customer.id)}
+                                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white px-2.5 text-[11px] font-semibold text-[var(--feastora-ink-soft)] hover:border-[var(--feastora-accent)]"
+                              >
+                                <Eye className="size-3" aria-hidden="true" />
+                                View
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setNextRole("manager")
+                                  setRoleTarget(customer)
+                                }}
+                                className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--feastora-accent)]/40 bg-[#fff5f2] px-2.5 text-[11px] font-bold text-[var(--feastora-accent-deep)] hover:bg-[var(--feastora-accent)] hover:text-[var(--feastora-night)]"
+                              >
+                                <UserCog className="size-3" aria-hidden="true" />
+                                Role
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -446,6 +547,27 @@ export function AdminCustomersPageView() {
                           </p>
                         </div>
                       </div>
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDetailsId(customer.id)}
+                          className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white text-xs font-semibold text-[var(--feastora-ink-soft)]"
+                        >
+                          <Eye className="size-3.5" aria-hidden="true" />
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNextRole("manager")
+                            setRoleTarget(customer)
+                          }}
+                          className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-full bg-[var(--feastora-night)] text-xs font-bold text-white"
+                        >
+                          <UserCog className="size-3.5" aria-hidden="true" />
+                          Change role
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -487,6 +609,173 @@ export function AdminCustomersPageView() {
           </motion.section>
         </>
       ) : null}
+
+      <Dialog
+        open={Boolean(roleTarget)}
+        onOpenChange={(open) => {
+          if (!open && !isUpdatingRole) setRoleTarget(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {roleTarget && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-serif text-xl font-semibold">
+                  Change account role
+                </DialogTitle>
+                <DialogDescription className="text-xs">
+                  Assign a new platform role for{" "}
+                  <strong>{roleTarget.name}</strong> ({roleTarget.email}).
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-3 gap-2">
+                {(["customer", "manager", "admin"] as const).map((roleOption) => (
+                  <button
+                    key={roleOption}
+                    type="button"
+                    onClick={() => setNextRole(roleOption)}
+                    className={cn(
+                      "rounded-xl border px-3 py-2.5 text-xs font-bold capitalize transition",
+                      nextRole === roleOption
+                        ? "border-[var(--feastora-accent)] bg-[#fff5f2] text-[var(--feastora-accent-deep)] ring-2 ring-[var(--feastora-accent)]/20"
+                        : "border-[var(--feastora-border)] bg-white text-[var(--feastora-ink-soft)]"
+                    )}
+                  >
+                    {roleOption}
+                  </button>
+                ))}
+              </div>
+              <DialogFooter>
+                <button
+                  type="button"
+                  disabled={isUpdatingRole}
+                  onClick={() => setRoleTarget(null)}
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-[var(--feastora-border)] bg-white px-5 text-xs font-semibold text-[var(--feastora-ink-soft)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isUpdatingRole || nextRole === "customer"}
+                  onClick={() => void handleConfirmRoleChange()}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--feastora-night)] px-5 text-xs font-bold text-white disabled:opacity-50"
+                >
+                  {isUpdatingRole && (
+                    <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                  )}
+                  Update to {nextRole}
+                </button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(detailsId)}
+        onOpenChange={(open) => {
+          if (!open) setDetailsId(null)
+        }}
+      >
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl font-semibold">
+              {details?.customer.name ?? "Customer profile"}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Account overview and recent booking history.
+            </DialogDescription>
+          </DialogHeader>
+          {isLoadingDetails ? (
+            <div className="flex min-h-36 items-center justify-center gap-2 text-xs text-[var(--feastora-muted)]">
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+              Loading customer details...
+            </div>
+          ) : details ? (
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 rounded-2xl border border-[var(--feastora-border)] bg-[var(--feastora-paper)]/70 p-4 text-xs">
+                <ProfileAvatar
+                  imageUrl={details.customer.image}
+                  initial={details.customer.name.charAt(0).toUpperCase() || "C"}
+                  className="size-12 shrink-0 text-sm"
+                />
+                <div className="space-y-1">
+                  <p className="font-semibold text-[var(--feastora-ink)]">
+                    {details.customer.name}
+                  </p>
+                  <p className="inline-flex items-center gap-1.5 text-[var(--feastora-muted)]">
+                    <Mail className="size-3" aria-hidden="true" />
+                    {details.customer.email}
+                  </p>
+                  {details.customer.phoneNumber && (
+                    <p className="inline-flex items-center gap-1.5 text-[var(--feastora-muted)]">
+                      <Phone className="size-3" aria-hidden="true" />
+                      {details.customer.phoneNumber}
+                    </p>
+                  )}
+                  {details.customer.location && (
+                    <p className="inline-flex items-center gap-1.5 text-[var(--feastora-muted)]">
+                      <MapPin className="size-3" aria-hidden="true" />
+                      {details.customer.location}
+                    </p>
+                  )}
+                  {details.customer.bio && (
+                    <p className="pt-1 text-[var(--feastora-ink-soft)]">
+                      {details.customer.bio}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold tracking-wide text-[var(--feastora-ink-soft)] uppercase">
+                  Recent bookings ({details.bookings.length})
+                </p>
+                {details.bookings.length ? (
+                  details.bookings.map((booking) => {
+                    const meta =
+                      BOOKING_STATUS_META[booking.status as BookingStatusKey] ??
+                      BOOKING_STATUS_META.requested
+                    return (
+                      <div
+                        key={booking.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--feastora-border)] bg-white p-3 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-[var(--feastora-ink)]">
+                            {booking.packageName}
+                          </p>
+                          <p className="text-[11px] text-[var(--feastora-muted)]">
+                            {booking.reference} · {formatShortDate(booking.eventDate)} ·{" "}
+                            {booking.guestCount} guests
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                              meta.pillClass
+                            )}
+                          >
+                            {meta.label}
+                          </span>
+                          <span className="font-bold tabular-nums">
+                            {formatBdt(booking.totalAmountBdt)}
+                          </span>
+                        </div>
+                      </div>
+                    )
+                  })
+                ) : (
+                  <p className="text-xs text-[var(--feastora-muted)]">
+                    No bookings submitted yet.
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
