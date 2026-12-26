@@ -26,27 +26,23 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const user = session?.user
   const role = resolveRole(user?.role)
   const currentSection = pathname.split("/")[2]
-  const shouldRedirectToRole =
-    Boolean(user) &&
-    (pathname === "/dashboard" ||
-      (currentSection !== "profile" && currentSection !== role))
+  const redirectTarget = !user
+    ? "/login"
+    : pathname === "/dashboard"
+      ? `/dashboard/${role}`
+      : currentSection !== "profile" && currentSection !== role
+        ? "/unauthorized"
+        : null
 
   useEffect(() => {
-    if (isPending) {
+    if (isPending || !redirectTarget) {
       return
     }
 
-    if (!user) {
-      router.replace("/login")
-      return
-    }
+    router.replace(redirectTarget)
+  }, [isPending, redirectTarget, router])
 
-    if (shouldRedirectToRole) {
-      router.replace(`/dashboard/${role}`)
-    }
-  }, [isPending, role, router, shouldRedirectToRole, user])
-
-  if (isPending || !user || shouldRedirectToRole) {
+  if (isPending || !user || redirectTarget) {
     return (
       <main
         role="status"

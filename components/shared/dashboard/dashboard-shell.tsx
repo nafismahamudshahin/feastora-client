@@ -62,14 +62,18 @@ const roleDetails: Record<
     description: "Plan something delicious",
     navigation: [
       { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
-      { label: "Explore packages", href: "/packages", icon: Store },
+      {
+        label: "Explore packages",
+        href: "/dashboard/customer/packages",
+        icon: Store,
+      },
       {
         label: "Saved packages",
         href: "/dashboard/customer/saved-packages",
         icon: Heart,
       },
       {
-        label: "My booking",
+        label: "My bookings",
         href: "/dashboard/customer/bookings",
         icon: CalendarDays,
       },
@@ -78,7 +82,7 @@ const roleDetails: Record<
         href: "/dashboard/customer/payments",
         icon: CreditCard,
       },
-      { label: "Profile", href: "/dashboard/profile", icon: UserRound },
+      { label: "Profile", href: "/dashboard/customer/profile", icon: UserRound },
     ],
   },
   manager: {
@@ -93,7 +97,7 @@ const roleDetails: Record<
       },
       {
         label: "Booking requests",
-        href: "/dashboard/manager/booking-requests",
+        href: "/dashboard/manager/bookings",
         icon: ClipboardList,
       },
       {
@@ -106,7 +110,11 @@ const roleDetails: Record<
         href: "/dashboard/manager/payments",
         icon: CreditCard,
       },
-      { label: "My profile", href: "/dashboard/profile", icon: UserRound },
+      {
+        label: "My profile",
+        href: "/dashboard/manager/profile",
+        icon: UserRound,
+      },
     ],
   },
   admin: {
@@ -346,7 +354,11 @@ function SidebarContent({
         )}
       >
         <Link
-          href="/dashboard/profile"
+          href={
+            role === "admin"
+              ? "/dashboard/profile"
+              : `/dashboard/${role}/profile`
+          }
           onClick={onNavigate}
           title={collapsed ? displayName : undefined}
           className={cn(
@@ -516,7 +528,11 @@ export function DashboardShell({ children, role, user }: DashboardShellProps) {
                 View website
               </Link>
               <Link
-                href="/dashboard/profile"
+                href={
+                  role === "admin"
+                    ? "/dashboard/profile"
+                    : `/dashboard/${role}/profile`
+                }
                 className="flex items-center gap-2.5 rounded-full border border-transparent py-1 pr-2 pl-1 transition hover:border-white/15 hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-[var(--feastora-accent)] focus-visible:outline-none"
                 aria-label={`Open ${displayName}'s profile`}
               >
