@@ -7,31 +7,31 @@ const categories = [
     name: "Weddings",
     description: "Make the big day unforgettable",
     image: "/images/hero/weddings.jpg",
-    slug: "weddings",
+    slug: "Wedding Catering",
   },
   {
     name: "Birthdays",
     description: "Celebrate another year together",
     image: "/images/hero/birthday.jpg",
-    slug: "birthday",
+    slug: "Birthday Catering",
   },
   {
     name: "Corporate",
     description: "Bring people together at work",
     image: "/images/hero/corporate.jpg",
-    slug: "corporate",
+    slug: "Corporate Catering",
   },
   {
     name: "Outdoor",
     description: "Take your gathering outside",
     image: "/images/hero/outdoor.jpg",
-    slug: "outdoor",
+    slug: "Outdoor Catering",
   },
   {
     name: "Family",
     description: "Share a meal with your favorite people",
     image: "/images/hero/family.jpg",
-    slug: "family",
+    slug: "Family Gathering",
   },
 ]
 
@@ -71,7 +71,7 @@ export function PopularCategories() {
           {categories.map((category) => (
             <Link
               key={category.slug}
-              href={`/packages?category=${category.slug}`}
+              href={`/packages?category=${encodeURIComponent(category.slug)}`}
               aria-label={`Explore ${category.name} catering`}
               className="group relative isolate h-[220px] overflow-hidden rounded-[22px] bg-[var(--feastora-ink)] last:col-span-2 focus-visible:ring-4 focus-visible:ring-[var(--feastora-accent)]/60 focus-visible:outline-none sm:h-[270px] sm:last:col-span-1 lg:h-[330px]"
             >

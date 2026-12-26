@@ -96,7 +96,10 @@ export function PackageReviews({ packageId }: { packageId: string }) {
   }
 
   return (
-    <section className="mt-14 border-t border-[#e9e1d5] pt-10 sm:mt-16 sm:pt-12">
+    <section
+      id="reviews"
+      className="mt-14 scroll-mt-24 border-t border-[#e9e1d5] pt-10 sm:mt-16 sm:pt-12"
+    >
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-bold tracking-[0.16em] text-[var(--feastora-accent-deep)] uppercase">

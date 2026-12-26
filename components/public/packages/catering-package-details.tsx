@@ -8,17 +8,22 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   CalendarDays,
   CircleDollarSign,
   Clock3,
   Heart,
+  MapPin,
+  Phone,
   UsersRound,
   UtensilsCrossed,
 } from "lucide-react"
 import { PackageReviews } from "@/components/public/reviews/package-reviews"
+import { ProfileAvatar } from "@/components/shared/profile-avatar"
 import { usePackageSave } from "@/components/shared/use-package-save"
 import type { PublicCateringPackage } from "@/lib/public/package-types"
 import { fetchPublicPackage } from "@/lib/public/packages-api"
+import { getSafeProfileImageUrl } from "@/lib/shared/profile-image"
 import { cn } from "@/lib/shared/utils"
 
 const reveal = {
@@ -39,6 +44,7 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
   const [cateringPackage, setCateringPackage] =
     useState<PublicCateringPackage | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
   const prefersReducedMotion = useReducedMotion()
   const { isSaved, toggleSave } = usePackageSave(
     packageId,
@@ -68,8 +74,18 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
     toggleSave()
   }
 
-  const packageImageStyle = cateringPackage?.imageUrl
-    ? { backgroundImage: `url("${cateringPackage.imageUrl}")` }
+  const galleryImages = (() => {
+    const urls = [
+      ...(cateringPackage?.imageUrl ? [cateringPackage.imageUrl] : []),
+      ...(Array.isArray(cateringPackage?.imageUrls)
+        ? cateringPackage.imageUrls
+        : []),
+    ]
+    return [...new Set(urls.map((url) => getSafeProfileImageUrl(url)).filter((url): url is string => Boolean(url)))]
+  })()
+  const activeImageUrl = galleryImages[activeImageIndex] ?? galleryImages[0] ?? null
+  const packageImageStyle = activeImageUrl
+    ? { backgroundImage: `url("${activeImageUrl}")` }
     : undefined
 
   return (
@@ -145,6 +161,7 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
       {cateringPackage ? (
         <div className="mx-auto w-full max-w-[1640px] px-5 py-10 sm:px-8 sm:py-14 lg:px-14 lg:py-16">
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:gap-12">
+            <div className="space-y-3">
             <motion.div
               initial={{ opacity: 0, y: 24, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -248,6 +265,34 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
               </div>
             </motion.div>
 
+            {galleryImages.length > 1 && (
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
+                {galleryImages.map((url, idx) => (
+                  <button
+                    key={url}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    aria-label={`View image ${idx + 1} of ${cateringPackage.name}`}
+                    aria-pressed={activeImageIndex === idx}
+                    className={cn(
+                      "relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition",
+                      activeImageIndex === idx
+                        ? "border-[var(--feastora-accent)] shadow-md"
+                        : "border-transparent opacity-70 hover:opacity-100"
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+            </div>
+
             <motion.div
               initial="hidden"
               animate="visible"
@@ -348,6 +393,55 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
                   )}
                 </span>
               </motion.div>
+
+              {cateringPackage.manager && (
+                <motion.div
+                  variants={reveal}
+                  className="mt-7 rounded-2xl border border-[#eee5d7] bg-white p-5 shadow-[0_8px_24px_rgba(27,39,30,0.04)]"
+                >
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#0f6457] uppercase">
+                    <BadgeCheck className="size-3.5" aria-hidden="true" />
+                    Verified catering partner
+                  </p>
+                  <div className="mt-3.5 flex items-start gap-3.5">
+                    <ProfileAvatar
+                      imageUrl={cateringPackage.manager.image}
+                      initial={
+                        cateringPackage.manager.name.trim().charAt(0).toUpperCase() ||
+                        "C"
+                      }
+                      className="size-12 shrink-0 text-sm"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-serif text-lg font-semibold text-[var(--feastora-ink)]">
+                        {cateringPackage.manager.name}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--feastora-muted)]">
+                        {cateringPackage.manager.location && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="size-3.5" aria-hidden="true" />
+                            {cateringPackage.manager.location}
+                          </span>
+                        )}
+                        {cateringPackage.manager.phoneNumber && (
+                          <a
+                            href={`tel:${cateringPackage.manager.phoneNumber}`}
+                            className="inline-flex items-center gap-1 font-medium text-[var(--feastora-accent-deep)] hover:underline"
+                          >
+                            <Phone className="size-3.5" aria-hidden="true" />
+                            {cateringPackage.manager.phoneNumber}
+                          </a>
+                        )}
+                      </div>
+                      {cateringPackage.manager.bio && (
+                        <p className="mt-2 text-xs leading-5 text-[var(--feastora-muted)]">
+                          {cateringPackage.manager.bio}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
             </motion.div>
           </div>
 
@@ -388,7 +482,9 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
 
             {cateringPackage.menuItems.length ? (
               <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {cateringPackage.menuItems.map((item, index) => (
+                {cateringPackage.menuItems.map((item, index) => {
+                  const dishImage = getSafeProfileImageUrl(item.imageUrl)
+                  return (
                   <motion.article
                     key={`${item.name}-${index}`}
                     initial={{ opacity: 0, y: 22 }}
@@ -400,32 +496,45 @@ export function CateringPackageDetails({ packageId }: { packageId: string }) {
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     whileHover={prefersReducedMotion ? undefined : { y: -6 }}
-                    className="group/dish relative overflow-hidden rounded-2xl border border-[#eee5d7] bg-white p-5 shadow-[0_8px_24px_rgba(27,39,30,0.04)] transition-[box-shadow,border-color] duration-300 hover:border-[var(--feastora-accent)]/40 hover:shadow-[0_18px_40px_rgba(27,39,30,0.1)]"
+                    className="group/dish relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#eee5d7] bg-white shadow-[0_8px_24px_rgba(27,39,30,0.04)] transition-[box-shadow,border-color] duration-300 hover:border-[var(--feastora-accent)]/40 hover:shadow-[0_18px_40px_rgba(27,39,30,0.1)]"
                   >
                     <div
                       aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-[var(--feastora-accent)] to-[var(--feastora-mint)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/dish:scale-x-100"
+                      className="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-[var(--feastora-accent)] to-[var(--feastora-mint)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/dish:scale-x-100"
                     />
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="rounded-full bg-[#fff2ef] px-3 py-1 text-[10px] font-semibold text-[var(--feastora-accent-deep)]">
-                        {item.category}
-                      </span>
-                      <span className="text-xs font-semibold text-[var(--feastora-muted)] tabular-nums">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                    {dishImage && (
+                      <div className="h-36 w-full overflow-hidden bg-[var(--feastora-paper-soft)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={dishImage}
+                          alt={item.name}
+                          className="size-full object-cover transition-transform duration-500 group-hover/dish:scale-105"
+                        />
+                      </div>
+                    )}
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="rounded-full bg-[#fff2ef] px-3 py-1 text-[10px] font-semibold text-[var(--feastora-accent-deep)]">
+                          {item.category}
+                        </span>
+                        <span className="text-xs font-semibold text-[var(--feastora-muted)] tabular-nums">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h3 className="mt-4 font-serif text-xl font-semibold text-[var(--feastora-ink)] transition-colors duration-300 group-hover/dish:text-[var(--feastora-accent-deep)]">
+                        {item.name}
+                      </h3>
+                      <p className="mt-2 text-sm leading-6 text-[var(--feastora-muted)]">
+                        {item.description}
+                      </p>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="absolute right-4 bottom-4 size-4 text-[var(--feastora-accent)] opacity-0 transition-all duration-300 group-hover/dish:translate-x-0.5 group-hover/dish:-translate-y-0.5 group-hover/dish:opacity-100"
+                      />
                     </div>
-                    <h3 className="mt-4 font-serif text-xl font-semibold text-[var(--feastora-ink)] transition-colors duration-300 group-hover/dish:text-[var(--feastora-accent-deep)]">
-                      {item.name}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-[var(--feastora-muted)]">
-                      {item.description}
-                    </p>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="absolute right-4 bottom-4 size-4 text-[var(--feastora-accent)] opacity-0 transition-all duration-300 group-hover/dish:translate-x-0.5 group-hover/dish:-translate-y-0.5 group-hover/dish:opacity-100"
-                    />
                   </motion.article>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <p className="mt-7 rounded-2xl border border-dashed border-[#d9d1c4] bg-white/70 p-6 text-sm text-[var(--feastora-muted)]">

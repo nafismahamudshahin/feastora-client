@@ -1,9 +1,10 @@
 import Link from "next/link"
 import {
   ArrowRight,
+  BadgeCheck,
   CalendarDays,
-  Heart,
-  Search,
+  CircleDollarSign,
+  ShieldCheck,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react"
@@ -16,31 +17,38 @@ const reasons: {
 }[] = [
   {
     number: "01",
-    title: "Made for your moment",
+    title: "Verified Catering Partners",
     description:
-      "Explore catering ideas for weddings, birthdays, work events, and the moments in between.",
-    icon: CalendarDays,
+      "Every catering partner is reviewed and managed by our platform team for consistent service and quality.",
+    icon: BadgeCheck,
   },
   {
     number: "02",
-    title: "Choices in one place",
+    title: "Flexible Catering Packages",
     description:
-      "Compare menus and catering styles to find options that suit your gathering.",
-    icon: Search,
-  },
-  {
-    number: "03",
-    title: "Planning feels simpler",
-    description:
-      "Find the details you need to choose a menu and move your event plans forward.",
+      "Compare curated menus across weddings, birthdays, corporate events, outdoor feasts, and family gatherings.",
     icon: UtensilsCrossed,
   },
   {
-    number: "04",
-    title: "More time together",
+    number: "03",
+    title: "Transparent Pricing",
     description:
-      "Spend less time looking for food and more time enjoying the people around you.",
-    icon: Heart,
+      "Every package lists a clear fixed price per person and minimum guest count—calculated automatically with no hidden fees.",
+    icon: CircleDollarSign,
+  },
+  {
+    number: "04",
+    title: "Easy Booking Management",
+    description:
+      "Submit event details once and track every milestone from request confirmation through delivery in your dashboard.",
+    icon: CalendarDays,
+  },
+  {
+    number: "05",
+    title: "Secure Online Payments",
+    description:
+      "Pay in full only after your event is complete through verified Stripe and SSLCommerz checkout.",
+    icon: ShieldCheck,
   },
 ]
 
@@ -80,9 +88,8 @@ export function WhyChooseFeastora() {
               </span>
             </h2>
             <p className="mt-5 max-w-md text-sm leading-7 text-[var(--feastora-ink)]/80 sm:text-base">
-              Finding the right catering should feel like part of the fun.
-              Feastora brings event ideas and menu options together, so you can
-              plan with confidence and enjoy the moment.
+              Verified partners, fixed transparent pricing, organized booking
+              tracking, and pay-after-event security—all in one place.
             </p>
           </div>
           <Link
@@ -94,13 +101,13 @@ export function WhyChooseFeastora() {
           </Link>
         </div>
 
-        <div className="grid content-center gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4">
+        <div className="grid content-center gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3.5">
           {reasons.map(({ number, title, description, icon: Icon }) => (
             <article
               key={number}
-              className="group flex items-start gap-4 rounded-[22px] border border-white/10 bg-white/[0.045] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--feastora-accent)]/40 hover:bg-white/[0.075] sm:p-6"
+              className="group flex items-start gap-4 rounded-[22px] border border-white/10 bg-white/[0.045] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--feastora-accent)]/40 hover:bg-white/[0.075]"
             >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--feastora-accent)]/12 text-[var(--feastora-accent)] transition-colors group-hover:bg-[var(--feastora-accent)] group-hover:text-[var(--feastora-ink)]">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--feastora-accent)]/12 text-[var(--feastora-accent)] transition-colors group-hover:bg-[var(--feastora-accent)] group-hover:text-[var(--feastora-ink)]">
                 <Icon className="size-5" strokeWidth={1.9} />
               </span>
               <div className="min-w-0 flex-1">
@@ -112,7 +119,7 @@ export function WhyChooseFeastora() {
                     {number}
                   </span>
                 </div>
-                <p className="mt-2 text-sm leading-6 text-[var(--feastora-white)]/65">
+                <p className="mt-1.5 text-sm leading-6 text-[var(--feastora-white)]/65">
                   {description}
                 </p>
               </div>

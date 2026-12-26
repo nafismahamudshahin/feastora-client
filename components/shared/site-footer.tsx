@@ -1,10 +1,23 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRight, Camera, Mail, MapPin, Utensils, X } from "lucide-react"
+import { ArrowUpRight, Camera, Mail, MapPin, Utensils } from "lucide-react"
 import { motion, useReducedMotion, type Variants } from "framer-motion"
 
 import { Button } from "@/components/shared/ui/button"
+
+function XBrandIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  )
+}
 
 const linkGroups = [
   {
@@ -19,17 +32,17 @@ const linkGroups = [
   {
     title: "Occasions",
     links: [
-      { label: "Weddings", href: "/packages?category=weddings" },
-      { label: "Corporate", href: "/packages?category=corporate" },
-      { label: "Birthdays", href: "/packages?category=birthday" },
-      { label: "Outdoor", href: "/packages?category=outdoor" },
-      { label: "Family", href: "/packages?category=family" },
+      { label: "Weddings", href: "/packages?category=Wedding%20Catering" },
+      { label: "Corporate", href: "/packages?category=Corporate%20Catering" },
+      { label: "Birthdays", href: "/packages?category=Birthday%20Catering" },
+      { label: "Outdoor", href: "/packages?category=Outdoor%20Catering" },
+      { label: "Family", href: "/packages?category=Family%20Gathering" },
     ],
   },
 ]
 
 const socialLinks = [
-  { label: "X", href: "https://x.com", icon: X, text: null },
+  { label: "X", href: "https://x.com", icon: XBrandIcon, text: null },
   {
     label: "Facebook",
     href: "https://facebook.com",
