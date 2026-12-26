@@ -10,6 +10,7 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  Eye,
   EyeOff,
   LoaderCircle,
   MapPin,
@@ -21,6 +22,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserCog,
+  UserPlus,
   UsersRound,
   X,
 } from "lucide-react"
@@ -38,6 +40,8 @@ import {
 } from "@/lib/admin/managers-api"
 import { cn } from "@/lib/shared/utils"
 
+import { AddManagerDialog } from "./add-manager-dialog"
+import { ManagerDetailsDialog } from "./manager-details-dialog"
 import { SuspendManagerDialog } from "./suspend-manager-dialog"
 
 const STATUS_TABS: { value: ManagerStatusFilter; label: string }[] = [
@@ -113,6 +117,8 @@ export function AdminManagersPageView() {
   const [error, setError] = useState<string | null>(null)
   const [selectedManager, setSelectedManager] =
     useState<AdminManagerRecord | null>(null)
+  const [detailsManagerId, setDetailsManagerId] = useState<string | null>(null)
+  const [addManagerOpen, setAddManagerOpen] = useState(false)
   const [restoringId, setRestoringId] = useState<string | null>(null)
 
   const abortRef = useRef<AbortController | null>(null)
@@ -416,6 +422,14 @@ export function AdminManagersPageView() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setAddManagerOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.12] px-4 text-xs font-bold text-white transition hover:border-white/35 hover:bg-white/[0.18]"
+            >
+              <UserPlus className="size-3.5" aria-hidden="true" />
+              Add manager
+            </button>
             <button
               type="button"
               onClick={handleRefresh}
@@ -845,6 +859,16 @@ export function AdminManagersPageView() {
 
                             <td className="py-4 pl-4 text-right">
                               <div className="inline-flex items-center justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDetailsManagerId(manager.id)
+                                  }
+                                  className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white px-3 text-[11px] font-semibold text-[var(--feastora-ink-soft)] transition hover:border-[var(--feastora-accent)] hover:text-[var(--feastora-ink)]"
+                                >
+                                  <Eye className="size-3" aria-hidden="true" />
+                                  Details
+                                </button>
                                 {isSuspended ? (
                                   <>
                                     <button
@@ -991,6 +1015,14 @@ export function AdminManagersPageView() {
                         </div>
 
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setDetailsManagerId(manager.id)}
+                            className="inline-flex h-9 items-center justify-center gap-1 rounded-full border border-[var(--feastora-border)] bg-white px-3 text-xs font-semibold text-[var(--feastora-ink-soft)]"
+                          >
+                            <Eye className="size-3.5" aria-hidden="true" />
+                            Details
+                          </button>
                           {isSuspended ? (
                             <>
                               <button
@@ -1113,6 +1145,17 @@ export function AdminManagersPageView() {
           if (!open) setSelectedManager(null)
         }}
         onConfirm={handleSuspendConfirm}
+      />
+      <ManagerDetailsDialog
+        managerId={detailsManagerId}
+        onOpenChange={(open) => {
+          if (!open) setDetailsManagerId(null)
+        }}
+      />
+      <AddManagerDialog
+        open={addManagerOpen}
+        onOpenChange={setAddManagerOpen}
+        onSuccess={handleRefresh}
       />
     </div>
   )
