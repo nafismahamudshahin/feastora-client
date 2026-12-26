@@ -95,11 +95,19 @@ export async function forwardAuthenticatedApiRequest(
       },
       ...(body ? { body } : {}),
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     })
-  } catch {
+  } catch (error: unknown) {
+    const isTimeout =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
     return NextResponse.json(
-      { error: "Could not connect to the Feastora server" },
-      { status: 502 }
+      {
+        error: isTimeout
+          ? "The Feastora server took too long to respond"
+          : "Could not connect to the Feastora server",
+      },
+      { status: isTimeout ? 504 : 502 }
     )
   }
 

@@ -26,6 +26,18 @@ export async function POST(request: Request) {
     )
   }
 
+  if (
+    (baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") ||
+    baseUrl.pathname !== "/" ||
+    baseUrl.search ||
+    baseUrl.hash
+  ) {
+    return NextResponse.json(
+      { error: "FEASTORA_SERVER_URL must be an HTTP(S) server origin" },
+      { status: 503 }
+    )
+  }
+
   try {
     const body = await request.text()
     const response = await fetch(`${baseUrl.origin}/api/ai/assistant`, {
@@ -33,13 +45,21 @@ export async function POST(request: Request) {
       headers: { "content-type": "application/json" },
       body,
       cache: "no-store",
+      signal: AbortSignal.timeout(30000),
     })
     const data: unknown = await response.json()
     return NextResponse.json(data, { status: response.status })
-  } catch {
+  } catch (error: unknown) {
+    const isTimeout =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
     return NextResponse.json(
-      { error: "Could not reach the Feastora AI assistant" },
-      { status: 502 }
+      {
+        error: isTimeout
+          ? "The Feastora AI assistant timed out. Please try again."
+          : "Could not reach the Feastora AI assistant",
+      },
+      { status: isTimeout ? 504 : 502 }
     )
   }
 }

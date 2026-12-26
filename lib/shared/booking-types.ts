@@ -10,7 +10,13 @@ export const BOOKING_STATUSES = [
 export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 export type BookingPaymentMethod = "stripe" | "sslcommerz" | "manual"
 export type BookingPaymentStatus =
-  "not_due" | "due" | "checkout_pending" | "manual_pending" | "paid"
+  | "not_due"
+  | "due"
+  | "checkout_pending"
+  | "manual_pending"
+  | "paid"
+  | "failed"
+  | "refunded"
 
 export type ManualPaymentChannel =
   | "bkash"
@@ -34,9 +40,22 @@ export type CateringBooking = {
   package: {
     name: string
     category: string
+    description?: string
     imageUrl?: string
     pricePerPerson: number
     minimumGuests: number
+    menuItems?: {
+      name: string
+      category: string
+      description: string
+      imageUrl?: string
+    }[]
+  }
+  manager?: {
+    name: string
+    image: string | null
+    location: string | null
+    phoneNumber: string | null
   }
   customer: {
     name: string

@@ -149,3 +149,92 @@ export async function updateManagerSuspension(
       result.affectedPackageCount ?? result.manager.packageCount,
   }
 }
+
+export type AdminManagerDetailsResponse = {
+  manager: AdminManagerRecord & {
+    businessName: string
+    businessAddress: string
+  }
+  packages: {
+    id: string
+    name: string
+    category: string
+    pricePerPerson: number
+    minimumGuests: number
+    menuItemCount: number
+    imageUrl: string | null
+    adminHidden: boolean
+    isHidden: boolean
+  }[]
+  bookings: {
+    id: string
+    customerName: string
+    packageName: string
+    eventDate: string | null
+    guestCount: number
+    status: string
+    paymentStatus: string
+    totalAmountBdt: number
+    createdAt: string | null
+  }[]
+}
+
+export async function fetchAdminManagerDetails(
+  managerId: string,
+  signal?: AbortSignal
+): Promise<AdminManagerDetailsResponse> {
+  const response = await fetch(
+    `/api/admin/managers/${encodeURIComponent(managerId)}`,
+    { cache: "no-store", signal }
+  )
+  const result = (await response.json()) as Partial<AdminManagerDetailsResponse> & {
+    error?: string
+  }
+  if (!response.ok || !result.manager) {
+    throw new Error(result.error ?? "Could not load manager details")
+  }
+  return {
+    manager: result.manager,
+    packages: Array.isArray(result.packages) ? result.packages : [],
+    bookings: Array.isArray(result.bookings) ? result.bookings : [],
+  }
+}
+
+export async function authorizeExistingManager(email: string) {
+  const response = await fetch("/api/admin/managers/authorize", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email }),
+  })
+  const result = (await response.json()) as {
+    manager?: AdminManagerRecord
+    error?: string
+  }
+  if (!response.ok || !result.manager) {
+    throw new Error(result.error ?? "Could not authorize manager")
+  }
+  return result.manager
+}
+
+export async function createManagerAccount(payload: {
+  name: string
+  email: string
+  password: string
+  phoneNumber?: string
+  location?: string
+  businessName?: string
+}) {
+  const response = await fetch("/api/admin/managers", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+  const result = (await response.json()) as {
+    manager?: { id: string; name: string; email: string; role: string }
+    error?: string
+  }
+  if (!response.ok || !result.manager) {
+    throw new Error(result.error ?? "Could not create manager account")
+  }
+  return result.manager
+}

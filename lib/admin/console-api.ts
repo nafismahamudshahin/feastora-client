@@ -73,11 +73,57 @@ export type AdminPackagesResponse = {
   pagination: Pagination
 }
 
+export type AdminCustomerDetailsResponse = {
+  customer: {
+    id: string
+    name: string
+    email: string
+    role: string
+    image: string | null
+    phoneNumber: string
+    location: string
+    bio: string
+    createdAt: string | null
+  }
+  bookings: {
+    id: string
+    reference: string
+    packageName: string
+    eventDate: string | null
+    guestCount: number
+    status: string
+    paymentStatus: string
+    totalAmountBdt: number
+    createdAt: string | null
+  }[]
+}
+
+export type AdminPackageEditable = {
+  id: string
+  name: string
+  category: string
+  description: string
+  imageUrl: string
+  imageUrls: string[]
+  pricePerPerson: number
+  minimumGuests: number
+  menuItems: {
+    name: string
+    category: string
+    description: string
+    imageUrl?: string
+  }[]
+  adminHidden: boolean
+  managerSuspended: boolean
+}
+
 // Categories
 export type AdminCategoryRecord = {
   id: string | null
   name: string
   description: string
+  imageUrl?: string
+  icon?: string
   isCustom: boolean
   createdAt: string | null
   packageCount: number
@@ -105,6 +151,8 @@ export type AdminCategoriesResponse = {
 export type AdminBookingRecord = {
   id: string
   reference: string
+  managerId?: string | null
+  managerName?: string
   customer: {
     name: string
     email: string
@@ -140,6 +188,7 @@ export type AdminBookingsResponse = {
     completed: number
     cancelled: number
   }
+  managers?: { id: string; name: string }[]
   bookings: AdminBookingRecord[]
   pagination: Pagination
 }
@@ -277,9 +326,86 @@ export async function updateAdminPackageVisibility(
   return result
 }
 
+export function fetchAdminCustomerDetails(
+  customerId: string,
+  signal?: AbortSignal
+) {
+  return fetchAdminJson<AdminCustomerDetailsResponse>(
+    `/api/admin/customers/${encodeURIComponent(customerId)}`,
+    {},
+    "Could not load customer details",
+    signal
+  )
+}
+
+export async function updateUserRole(
+  userId: string,
+  role: "customer" | "manager" | "admin"
+) {
+  const response = await fetch(
+    `/api/admin/customers/${encodeURIComponent(userId)}/role`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ role }),
+    }
+  )
+  const result = (await response.json()) as {
+    id?: string
+    name?: string
+    role?: string
+    error?: string
+  }
+  if (!response.ok) {
+    throw new Error(result.error ?? "Could not update user role")
+  }
+  return result
+}
+
+export async function fetchAdminPackageDetails(
+  packageId: string,
+  signal?: AbortSignal
+): Promise<AdminPackageEditable> {
+  const result = await fetchAdminJson<{ package: AdminPackageEditable }>(
+    `/api/admin/packages/${encodeURIComponent(packageId)}`,
+    {},
+    "Could not load package details",
+    signal
+  )
+  return result.package
+}
+
+export async function updateAdminPackage(
+  packageId: string,
+  payload: Omit<
+    AdminPackageEditable,
+    "id" | "adminHidden" | "managerSuspended"
+  >
+) {
+  const response = await fetch(
+    `/api/admin/packages/${encodeURIComponent(packageId)}`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  )
+  const result = (await response.json()) as {
+    package?: AdminPackageEditable
+    error?: string
+  }
+  if (!response.ok || !result.package) {
+    throw new Error(result.error ?? "Could not update package")
+  }
+  return result.package
+}
+
 export async function createAdminCategory(payload: {
   name: string
   description?: string
+  imageUrl?: string
+  icon?: string
+  upsertMetadata?: boolean
 }) {
   const response = await fetch("/api/admin/categories", {
     method: "POST",
@@ -292,6 +418,33 @@ export async function createAdminCategory(payload: {
   }
   if (!response.ok || !result.category) {
     throw new Error(result.error ?? "Could not create category")
+  }
+  return result.category
+}
+
+export async function updateAdminCategory(
+  categoryId: string,
+  payload: {
+    name: string
+    description?: string
+    imageUrl?: string
+    icon?: string
+  }
+) {
+  const response = await fetch(
+    `/api/admin/categories/${encodeURIComponent(categoryId)}`,
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  )
+  const result = (await response.json()) as {
+    category?: AdminCategoryRecord
+    error?: string
+  }
+  if (!response.ok || !result.category) {
+    throw new Error(result.error ?? "Could not update category")
   }
   return result.category
 }
@@ -328,6 +481,9 @@ export function fetchAdminBookings(
     search?: string
     status?: string
     paymentStatus?: string
+    managerId?: string
+    dateFrom?: string
+    dateTo?: string
     sort?: string
     page?: number
     limit?: number

@@ -7,8 +7,10 @@ import { MongoClient } from "mongodb"
 
 const secret = process.env.BETTER_AUTH_SECRET
 const mongoUri = process.env.MONGODB_URI
-const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000"
-const authOrigin = new URL(baseURL).origin
+const rawBaseUrl = (
+  process.env.BETTER_AUTH_URL ?? "http://localhost:3000"
+).trim()
+const authOrigin = new URL(rawBaseUrl).origin
 
 if (!secret || secret.length < 32) {
   throw new Error("BETTER_AUTH_SECRET must be set to at least 32 characters")
@@ -18,11 +20,42 @@ if (!mongoUri) {
   throw new Error("MONGODB_URI must be set")
 }
 
+function buildTrustedOrigins() {
+  const candidates = [
+    authOrigin,
+    ...(process.env.TRUSTED_ORIGINS ?? "").split(","),
+    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+  ]
+  const origins = new Set<string>()
+
+  for (const raw of candidates) {
+    const trimmed = raw.trim()
+    if (!trimmed) continue
+    try {
+      const parsed = new URL(trimmed)
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        origins.add(parsed.origin)
+      }
+    } catch {
+      console.warn(`Ignoring invalid TRUSTED_ORIGINS entry: ${trimmed}`)
+    }
+  }
+
+  return [...origins]
+}
+
 const globalForMongo = globalThis as typeof globalThis & {
   mongoClient?: MongoClient
 }
 
-const mongoClient = globalForMongo.mongoClient ?? new MongoClient(mongoUri)
+const mongoClient =
+  globalForMongo.mongoClient ??
+  new MongoClient(mongoUri, {
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
+    socketTimeoutMS: 30000,
+    maxPoolSize: 10,
+  })
 
 if (process.env.NODE_ENV !== "production") {
   globalForMongo.mongoClient = mongoClient
@@ -41,10 +74,13 @@ if (Boolean(googleClientId) !== Boolean(googleClientSecret)) {
 
 export const auth = betterAuth({
   appName: "Feastora",
-  baseURL,
+  baseURL: authOrigin,
   secret,
   database: mongodbAdapter(database),
-  trustedOrigins: [baseURL],
+  trustedOrigins: buildTrustedOrigins(),
+  advanced: {
+    useSecureCookies: authOrigin.startsWith("https://"),
+  },
   plugins: [
     jwt({
       jwks: {
@@ -83,6 +119,16 @@ export const auth = betterAuth({
         input: true,
       },
       bio: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      businessName: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      businessAddress: {
         type: "string",
         required: false,
         input: true,

@@ -40,14 +40,22 @@ export async function forwardPublicPackagesRequest(path: string) {
   try {
     const response = await fetch(`${baseUrl.origin}${path}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     })
     const data: unknown = await response.json()
 
     return NextResponse.json(data, { status: response.status })
-  } catch {
+  } catch (error: unknown) {
+    const isTimeout =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
     return NextResponse.json(
-      { error: "Could not load catering packages" },
-      { status: 502 }
+      {
+        error: isTimeout
+          ? "The catering catalog took too long to respond"
+          : "Could not load catering packages",
+      },
+      { status: isTimeout ? 504 : 502 }
     )
   }
 }

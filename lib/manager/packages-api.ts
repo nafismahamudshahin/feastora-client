@@ -4,6 +4,7 @@ export type ManagerMenuItem = {
   name: string
   category: string
   description: string
+  imageUrl?: string
 }
 
 export type ManagerCateringPackage = {
@@ -12,6 +13,7 @@ export type ManagerCateringPackage = {
   category: string
   description: string
   imageUrl?: string
+  imageUrls?: string[]
   pricePerPerson: number
   minimumGuests: number
   menuItems: ManagerMenuItem[]
@@ -107,4 +109,26 @@ export async function updateManagerPackage(
       body: JSON.stringify(packageData),
     }
   )
+}
+
+export async function deleteManagerPackage(packageId: string) {
+  await requestManagerPackages(
+    `/api/manager/packages/${encodeURIComponent(packageId)}`,
+    "Could not delete this package",
+    { method: "DELETE" }
+  )
+}
+
+export async function fetchManagerCategories(): Promise<string[]> {
+  const response = await fetch("/api/manager/categories", {
+    cache: "no-store",
+  })
+  const result = (await response.json()) as {
+    categories?: string[]
+    error?: string
+  }
+  if (!response.ok || !Array.isArray(result.categories)) {
+    throw new Error(result.error ?? "Could not load categories")
+  }
+  return result.categories
 }
